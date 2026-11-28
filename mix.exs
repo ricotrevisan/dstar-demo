@@ -1,6 +1,10 @@
 defmodule DstarDemo.MixProject do
   use Mix.Project
 
+  @heroicons_version "v2.2.0"
+  @heroicons_url "https://github.com/tailwindlabs/heroicons/archive/refs/tags/#{@heroicons_version}.tar.gz"
+  @heroicons_sha256 "42bd31001127631a20270e7bd87ac13647bfcd628dd533e2ff31497068b4f7af"
+
   def project do
     [
       app: :dstar_demo,
@@ -48,13 +52,6 @@ defmodule DstarDemo.MixProject do
       {:phoenix_live_dashboard, "~> 0.8.3"},
       {:esbuild, "~> 0.10", runtime: Mix.env() == :dev},
       {:tailwind, "~> 0.3", runtime: Mix.env() == :dev},
-      {:heroicons,
-       github: "tailwindlabs/heroicons",
-       tag: "v2.2.0",
-       sparse: "optimized",
-       app: false,
-       compile: false,
-       depth: 1},
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
       {:gettext, "~> 1.0"},
@@ -86,14 +83,113 @@ defmodule DstarDemo.MixProject do
       "ecto.setup": ["ecto.create", "ecto.migrate", "run priv/repo/seeds.exs"],
       "ecto.reset": ["ecto.drop", "ecto.setup"],
       test: ["ecto.create --quiet", "ecto.migrate --quiet", "test"],
-      "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
-      "assets.build": ["compile", "tailwind dstar_demo", "esbuild dstar_demo"],
+      "assets.setup": [
+        "tailwind.install --if-missing",
+        "esbuild.install --if-missing",
+        "heroicons.install --if-missing"
+      ],
+      "assets.build": [
+        "compile",
+        "heroicons.install --if-missing",
+        "tailwind dstar_demo",
+        "esbuild dstar_demo"
+      ],
       "assets.deploy": [
+        "heroicons.install --if-missing",
         "tailwind dstar_demo --minify",
         "esbuild dstar_demo --minify",
         "phx.digest"
       ],
+      "heroicons.install": &install_heroicons/1,
       precommit: ["compile --warnings-as-errors", "deps.unlock --unused", "format", "test"]
     ]
+  end
+
+  defp install_heroicons(args) do
+    dest = Path.expand("deps/heroicons", __DIR__)
+    version_file = Path.join(dest, ".version")
+    if_missing? = "--if-missing" in args
+
+    already_installed? =
+      File.regular?(version_file) and
+        String.trim(File.read!(version_file)) == @heroicons_version and
+        File.dir?(Path.join(dest, "optimized/24/outline")) and
+        not File.exists?(Path.join(dest, ".git"))
+
+    unless if_missing? and already_installed? do
+      Mix.shell().info("Installing heroicons #{@heroicons_version} into #{dest}...")
+      tarball = fetch_tarball!(@heroicons_url)
+
+      actual_sha =
+        :crypto.hash(:sha256, tarball)
+        |> Base.encode16(case: :lower)
+
+      if actual_sha != @heroicons_sha256 do
+        Mix.raise("""
+        Heroicons tarball checksum mismatch!
+          expected: #{@heroicons_sha256}
+          actual:   #{actual_sha}
+        """)
+      end
+
+      prefix = "heroicons-#{String.trim_leading(@heroicons_version, "v")}/optimized/"
+      File.mkdir_p!(Path.dirname(dest))
+
+      tmp_dir =
+        Path.join(Path.dirname(dest), ".heroicons-tmp-#{System.unique_integer([:positive])}")
+
+      try do
+        File.mkdir_p!(tmp_dir)
+        {:ok, files} = :erl_tar.extract({:binary, tarball}, [:compressed, :memory])
+
+        for {entry, content} <- files,
+            path = List.to_string(entry),
+            String.starts_with?(path, prefix),
+            not String.ends_with?(path, "/") do
+          rel = String.replace_prefix(path, prefix, "")
+
+          if ".." in Path.split(rel) or Path.type(rel) != :relative do
+            Mix.raise("Refusing to extract unsafe path from heroicons tarball: #{path}")
+          end
+
+          target = Path.join([tmp_dir, "optimized", rel])
+          File.mkdir_p!(Path.dirname(target))
+          File.write!(target, content)
+        end
+
+        File.write!(Path.join(tmp_dir, ".version"), @heroicons_version <> "\n")
+        File.rm_rf!(dest)
+        File.rename!(tmp_dir, dest)
+      after
+        File.rm_rf(tmp_dir)
+      end
+    end
+  end
+
+  defp fetch_tarball!(url) do
+    {:ok, _} = Application.ensure_all_started(:inets)
+    {:ok, _} = Application.ensure_all_started(:ssl)
+
+    http_opts = [
+      autoredirect: true,
+      ssl: [
+        verify: :verify_peer,
+        cacerts: :public_key.cacerts_get(),
+        depth: 3,
+        customize_hostname_check: [
+          match_fun: :public_key.pkix_verify_hostname_match_fun(:https)
+        ]
+      ]
+    ]
+
+    headers = [{~c"user-agent", ~c"mix"}]
+
+    case :httpc.request(:get, {String.to_charlist(url), headers}, http_opts, body_format: :binary) do
+      {:ok, {{_, 200, _}, _headers, body}} ->
+        body
+
+      other ->
+        Mix.raise("Failed to download #{url}: #{inspect(other)}")
+    end
   end
 end
