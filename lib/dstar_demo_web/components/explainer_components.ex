@@ -361,8 +361,7 @@ defmodule DstarDemoWeb.ExplainerComponents do
         @tone != "primary" && "bg-base-content/40"
       ]}
       aria-hidden="true"
-    >
-    </span>
+    ></span>
     """
   end
 end

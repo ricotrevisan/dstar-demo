@@ -75,8 +75,8 @@ defmodule DstarDemoWeb.PatchLabPage do
                   <span class="text-base-content" data-text={selector_expr()}>
                     {selector_for(@selected_mode)}
                   </span>
-                  · mode: :<span data-text="$selected_mode">{@selected_mode}</span> · count:
-                  <span data-text="$patch_count">{@patch_count}</span>
+                  · mode: :<span data-text="$selected_mode">{@selected_mode}</span>
+                  · count: <span data-text="$patch_count">{@patch_count}</span>
                 </p>
               </div>
               <div class="flex items-center gap-3">
