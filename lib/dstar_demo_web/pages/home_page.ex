@@ -896,8 +896,7 @@ defmodule DstarDemoWeb.HomePage do
             data-on:click={"$stage = #{n}"}
             class="size-2.5 rounded-full bg-base-300 transition hover:bg-base-content/40"
             data-class={"{'!bg-primary': $stage == #{n}}"}
-          >
-          </button>
+          ></button>
         </div>
       </div>
 

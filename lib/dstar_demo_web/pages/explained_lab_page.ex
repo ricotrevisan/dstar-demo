@@ -299,8 +299,7 @@ defmodule DstarDemoWeb.ExplainedLabPage do
           </span>
         </p>
         <div class="mt-2 flex h-4 gap-1">
-          <span :for={_ <- List.duplicate(nil, @counters.procs)} class="w-4 bg-base-content/40">
-          </span>
+          <span :for={_ <- List.duplicate(nil, @counters.procs)} class="w-4 bg-base-content/40"></span>
           <span :if={@counters.procs == 0} class="font-mono text-[10px] text-base-content/60">
             no page process, the database holds the state
           </span>
