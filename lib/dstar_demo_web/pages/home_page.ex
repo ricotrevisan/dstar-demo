@@ -250,8 +250,7 @@ defmodule DstarDemoWeb.HomePage do
               <p>
                 <strong>LiveView:</strong>
                 nothing new to open. The socket was already there, and the hook subscribed to
-                PubSub when it connected. <code>handle_info/2</code>
-                updates the rows.
+                PubSub when it connected. <code>handle_info/2</code> updates the rows.
               </p>
               <p>
                 <strong>Dstar:</strong>

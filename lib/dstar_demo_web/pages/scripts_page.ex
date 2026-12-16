@@ -104,8 +104,7 @@ defmodule DstarDemoWeb.ScriptsPage do
             </label>
             <p class="mt-1 text-xs text-base-content/60">
               JSON. It reaches the helper as a map, which
-              <code class="font-mono">Jason.encode!/1</code>
-              renders into the console call.
+              <code class="font-mono">Jason.encode!/1</code> renders into the console call.
             </p>
             <div class="mt-2 flex flex-wrap items-end gap-2">
               <input
