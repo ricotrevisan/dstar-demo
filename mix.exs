@@ -64,7 +64,6 @@ defmodule DstarDemo.MixProject do
       {:dstar, "~> 0.3.2"},
       {:ecto_sql, "~> 3.13"},
       {:postgrex, "~> 0.22"},
-      {:tidewave, "~> 0.8", only: [:dev]},
       {:makeup, "~> 1.2"},
       {:makeup_elixir, "~> 1.0"},
       {:makeup_eex, "~> 2.0"},
