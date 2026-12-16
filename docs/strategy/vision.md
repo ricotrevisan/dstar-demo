@@ -25,7 +25,7 @@ source? The music earns the first visit. The examples should earn the second.
 | [dstar](https://github.com/ricotrevisan/dstar) | Reusable Plug helpers, optional page layer, public API and package docs |
 | [dstar-demo](../../README.md) | Learning site, cookbook, inbox comparison, benchmarks and this roadmap |
 | [PhoenixTestDatastar](https://hexdocs.pm/phoenix_test_datastar) | PhoenixTest driver and testing documentation |
-| `one-billion-beats` (local prototype) | A separately deployable Phoenix app, room engine, both frontends, audio and operating notes |
+| [one-billion-beats](https://github.com/ricotrevisan/one-billion-beats) | A separately deployable Phoenix app, room engine, both frontends, audio and operating notes |
 
 Release the [checkbox grid](../projects/one-billion-checkboxes.md) from the
 flagship repository first. Keep its room URLs and state when adding sound.

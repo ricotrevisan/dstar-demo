@@ -31,8 +31,8 @@ your loop. No signup, music upload or server-side audio mixing.
 | Browser audio module | Local pattern mirror, Web Audio scheduling, gain and cleanup |
 | Browser display | Show the current step from the audio clock, independently of network latency |
 
-Start with one browser audio module shared by both planned frontends. Give
-it an initial snapshot and subsequent committed note changes. Keep it alive
+Both frontends share [one browser audio module](https://github.com/ricotrevisan/one-billion-beats/blob/main/priv/static/audio.mjs).
+It reads the committed grid as each note is scheduled. Keep it alive
 across cell patches. Schedule a short distance ahead on the audio clock;
 a late edit affects the next unscheduled occurrence. Stop and release old
 sources on room changes. Avoid a server round trip for every beat.

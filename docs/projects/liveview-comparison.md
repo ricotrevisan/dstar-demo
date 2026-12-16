@@ -8,6 +8,13 @@ choose an approach, even when the answer is LiveView.
 
 ## What exists today
 
+[One Billion Beats](https://github.com/ricotrevisan/one-billion-beats) now supports both interfaces. The
+[matched report](https://github.com/ricotrevisan/one-billion-beats/blob/main/docs/matched-benchmark.md) includes the
+initial result and the HEEx change that reversed it. The optimised LiveView
+implementation delivered updates sooner on loopback. Dstar had fewer application
+payload bytes, not necessarily fewer wire bytes. The remaining workload ideas
+below are proposals, not claims about production.
+
 The [inbox benchmark](../../bench/README.md) has a separate server and load
 generator, seeded interactions, repeated runs and [published results](../../bench/results/).
 Start with its README and run `cd bench && ./run.sh` from this repository.

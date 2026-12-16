@@ -1,7 +1,7 @@
 # Dstar demo roadmap
 
 Help a Phoenix developer try Dstar, inspect a real interaction and decide
-whether to use it. The flagship prototype turns a shared checkbox grid into
+whether to use it. [One Billion Beats](https://github.com/ricotrevisan/one-billion-beats) turns a shared checkbox grid into
 a collaborative drum machine. **One application, two milestones.**
 
 [Vision and repository boundaries](docs/strategy/vision.md) ·
@@ -33,13 +33,14 @@ M4 builds on M3; M5 needs the shared room contract, not a finished instrument.
 
 ## M3 — Release [One Billion Checkboxes](docs/projects/one-billion-checkboxes.md)
 
-- [x] Create the local `one-billion-beats` prototype. Its `test/browser.sh` verifies two-tab editing and room isolation. See the [local run guide](docs/projects/one-billion-checkboxes.md#local-prototype).
-- [x] Cover boundary IDs, concurrent edits, reconnects and restart behaviour in `test/rooms_test.exs` and `test/http_test.exs` in the flagship repository.
-- [ ] Publish the playable grid, source and measurements for sparse rooms and one busy room.
+- [x] Publish the [flagship source](https://github.com/ricotrevisan/one-billion-beats). The [browser check](https://github.com/ricotrevisan/one-billion-beats/blob/main/test/browser.sh) verifies shared editing and room isolation.
+- [x] Cover boundary IDs, concurrent edits, reconnects and restart behaviour with [domain tests](https://github.com/ricotrevisan/one-billion-beats/blob/main/test/rooms_test.exs) and [HTTP/SSE tests](https://github.com/ricotrevisan/one-billion-beats/blob/main/test/http_test.exs).
+- [x] Publish [write and storage limits](https://github.com/ricotrevisan/one-billion-beats/blob/main/docs/storage.md), a [slow subscriber and proxy check](https://github.com/ricotrevisan/one-billion-beats/blob/main/docs/proxy-check.md) and [hot and distributed room measurements](https://github.com/ricotrevisan/one-billion-beats/blob/main/docs/http-benchmark.md).
+- [ ] Make the playable grid available at a verified public URL.
 
 ## M4 — Turn the grid into [One Billion Beats](docs/projects/one-billion-beats.md)
 
-- [x] Play existing patterns locally. The flagship’s `priv/static/audio.mjs` schedules eight voices; `test/audio.test.mjs` checks timing and cleanup.
+- [x] Play existing patterns locally. The [player](https://github.com/ricotrevisan/one-billion-beats/blob/main/priv/static/audio.mjs) schedules eight voices; [tests](https://github.com/ricotrevisan/one-billion-beats/blob/main/test/audio.test.mjs) check timing and cleanup.
 - [ ] Verify a phone and a desktop can edit the same loop via a shared link.
 - [ ] Publish the instrument with a short recording and a route from a note to its source.
 
@@ -47,7 +48,8 @@ M4 builds on M3; M5 needs the shared room contract, not a finished instrument.
 
 - [x] Provide a [reproducible inbox benchmark](bench/README.md) and [recorded runs](bench/results/).
 - [x] Let a LiveView tab and a Dstar tab edit the same room. Open **Inspect this room** in the [local prototype](docs/projects/one-billion-checkboxes.md#local-prototype) for the event log and source.
-- [ ] Publish matched room workloads, raw results and limitations. Invite independent reruns and LiveView review.
+- [x] Publish [matched workloads, results and limitations](https://github.com/ricotrevisan/one-billion-beats/blob/main/docs/matched-benchmark.md), [raw samples](https://github.com/ricotrevisan/one-billion-beats/blob/main/docs/matched-sparse.jsonl) and an [invitation to rerun and review](https://github.com/ricotrevisan/one-billion-beats#help-check-the-comparison). Optimised LiveView won on latency in the recorded local run. Dstar sent fewer application bytes, excluding HTTP headers.
+- [ ] Later: compare streaming compression and encoding identical patches once per broadcast. Keep these experiments separate from the published baseline.
 
 ## M6 — Share the work
 

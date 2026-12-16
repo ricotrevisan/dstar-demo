@@ -2,7 +2,7 @@
 
 [Roadmap](../../ROADMAP.md) · [Next release: One Billion Beats](one-billion-beats.md)
 
-**Planned first release of the separate `one-billion-beats` application.**
+**First milestone of [One Billion Beats](https://github.com/ricotrevisan/one-billion-beats).**
 Open a room without signing in, tick a box and send the link to a friend.
 They can change the same grid. A curious developer can inspect the request,
 the room event and the patch that reached the other browser.
@@ -15,7 +15,7 @@ Run `mix check` for domain and HTTP/SSE tests. `bash test/browser.sh`
 exercises three tabs against a fresh local server. The current version adds local audio and a LiveView switch. One writer
 persists checked patterns under `data/`. Use `MIX_ENV=test mix run bench/http.exs`
 for a disposable 16-viewer HTTP/SSE run. It is not a LiveView comparison.
-Public release remains open.
+The [matched comparison](https://github.com/ricotrevisan/one-billion-beats/blob/main/docs/matched-benchmark.md) is separate. Public hosting remains open.
 
 ## First working example
 
