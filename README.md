@@ -10,13 +10,17 @@ updates, one attribute opens a stream.
 
 This repo is the site at https://dstar.nocode-to-knowcode.com:
 
-- `/`: an inbox built with LiveView 1.8 and with Dstar, arrow by arrow
+- `/`: an inbox built with Phoenix 1.8 and LiveView and with Dstar, arrow by arrow
 - `/explained/lab`: the same inbox in six tabs, to break on purpose
-- `/showcase`: small examples of each Dstar feature
+- `/showcase`: interactive Dstar demos
+- `/examples`: copyable patterns for common Phoenix tasks
 - `bench/`: a reproducible LiveView vs Dstar benchmark
 
 Library: [github.com/ricotrevisan/dstar](https://github.com/ricotrevisan/dstar).
 Found a rough edge? [Open an issue](https://github.com/ricotrevisan/dstar-demo/issues).
+
+See the [roadmap](ROADMAP.md) for ways to contribute, from improving a
+cookbook example to testing One Billion Beats, the collaborative drum machine.
 
 ## Run it
 
