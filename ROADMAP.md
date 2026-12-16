@@ -13,7 +13,7 @@ a collaborative drum machine. **One application, two milestones.**
 
 - **Trying Dstar?** [Run the demo](README.md) or [try active search](https://dstar.nocode-to-knowcode.com/search).
 - **Contributing a small change?** Bring active search up to the [cookbook standard](docs/projects/cookbook.md) first.
-- **Testing the flagship?** Compare two tabs in room 42 using the [local run guide](docs/projects/one-billion-checkboxes.md#local-prototype).
+- **Testing the flagship?** Open room 42 in [Dstar](https://beats.nocode-to-knowcode.com/rooms/42) and [LiveView](https://beats.nocode-to-knowcode.com/rooms/42?view=live), or [run it locally](docs/projects/one-billion-checkboxes.md#local-prototype).
 
 Checked items exist today. For each new check, link the implementation, test
 or published result in the same change. M1–M2 and M3 can proceed in parallel.
@@ -36,18 +36,19 @@ M4 builds on M3; M5 needs the shared room contract, not a finished instrument.
 - [x] Publish the [flagship source](https://github.com/ricotrevisan/one-billion-beats). The [browser check](https://github.com/ricotrevisan/one-billion-beats/blob/main/test/browser.sh) verifies shared editing and room isolation.
 - [x] Cover boundary IDs, concurrent edits, reconnects and restart behaviour with [domain tests](https://github.com/ricotrevisan/one-billion-beats/blob/main/test/rooms_test.exs) and [HTTP/SSE tests](https://github.com/ricotrevisan/one-billion-beats/blob/main/test/http_test.exs).
 - [x] Publish [write and storage limits](https://github.com/ricotrevisan/one-billion-beats/blob/main/docs/storage.md), a [slow subscriber and proxy check](https://github.com/ricotrevisan/one-billion-beats/blob/main/docs/proxy-check.md) and [hot and distributed room measurements](https://github.com/ricotrevisan/one-billion-beats/blob/main/docs/http-benchmark.md).
-- [ ] Make the playable grid available at a verified public URL.
+- [x] Launch [One Billion Beats](https://beats.nocode-to-knowcode.com/rooms/42). The production check added a note via Dstar, cleared it via LiveView and rejoined the room with the original pattern.
 
 ## M4 — Turn the grid into [One Billion Beats](docs/projects/one-billion-beats.md)
 
 - [x] Play existing patterns locally. The [player](https://github.com/ricotrevisan/one-billion-beats/blob/main/priv/static/audio.mjs) schedules eight voices; [tests](https://github.com/ricotrevisan/one-billion-beats/blob/main/test/audio.test.mjs) check timing and cleanup.
 - [ ] Verify a phone and a desktop can edit the same loop via a shared link.
-- [ ] Publish the instrument with a short recording and a route from a note to its source.
+- [x] Link the live instrument to [the Elixir handlers](https://beats.nocode-to-knowcode.com/source) from **Inspect this room**.
+- [ ] Publish a short recording.
 
 ## M5 — [Compare LiveView and Dstar](docs/projects/liveview-comparison.md)
 
 - [x] Provide a [reproducible inbox benchmark](bench/README.md) and [recorded runs](bench/results/).
-- [x] Let a LiveView tab and a Dstar tab edit the same room. Open **Inspect this room** in the [local prototype](docs/projects/one-billion-checkboxes.md#local-prototype) for the event log and source.
+- [x] Let a LiveView tab and a Dstar tab edit the same room. Open **Inspect this room** in [the live room](https://beats.nocode-to-knowcode.com/rooms/42) for the event log and source.
 - [x] Publish [matched workloads, results and limitations](https://github.com/ricotrevisan/one-billion-beats/blob/main/docs/matched-benchmark.md), [raw samples](https://github.com/ricotrevisan/one-billion-beats/blob/main/docs/matched-sparse.jsonl) and an [invitation to rerun and review](https://github.com/ricotrevisan/one-billion-beats#help-check-the-comparison). Optimised LiveView won on latency in the recorded local run. Dstar sent fewer application bytes, excluding HTTP headers.
 - [ ] Later: compare streaming compression and encoding identical patches once per broadcast. Keep these experiments separate from the published baseline.
 

@@ -15,7 +15,7 @@ Run `mix check` for domain and HTTP/SSE tests. `bash test/browser.sh`
 exercises three tabs against a fresh local server. The current version adds local audio and a LiveView switch. One writer
 persists checked patterns under `data/`. Use `MIX_ENV=test mix run bench/http.exs`
 for a disposable 16-viewer HTTP/SSE run. It is not a LiveView comparison.
-The [matched comparison](https://github.com/ricotrevisan/one-billion-beats/blob/main/docs/matched-benchmark.md) is separate. Public hosting remains open.
+The [matched comparison](https://github.com/ricotrevisan/one-billion-beats/blob/main/docs/matched-benchmark.md) is separate. [Play the hosted version](https://beats.nocode-to-knowcode.com/rooms/42).
 
 ## First working example
 
@@ -68,7 +68,7 @@ a billion DOM nodes or start a process for every possible room.
 - [ ] Decide and publish the retention policy before launch. Test owner
   failure and deploy recovery against it. If state is ephemeral, say so
   before people share a room. Preserve shared patterns before adding music.
-- [ ] Publish source, a local run guide and the [load-test conditions](liveview-comparison.md).
+- [x] Publish [source and a local run guide](https://github.com/ricotrevisan/one-billion-beats) and the [load-test conditions](https://github.com/ricotrevisan/one-billion-beats/blob/main/docs/http-benchmark.md).
 
 ## Experiments and follow-ups
 

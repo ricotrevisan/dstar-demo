@@ -2,7 +2,7 @@
 
 [Roadmap](../../ROADMAP.md) · [Room contract](one-billion-checkboxes.md) · [Two frontends](liveview-comparison.md)
 
-**Second release, same application.** Open an existing room and press Play.
+**[Play room 42](https://beats.nocode-to-knowcode.com/rooms/42)** or join it [with LiveView](https://beats.nocode-to-knowcode.com/rooms/42?view=live). Press Play.
 Each row becomes an instrument. Each checked box plays that instrument when
 the playhead reaches its column. A friend can add a snare without stopping
 your loop. No signup, music upload or server-side audio mixing.
