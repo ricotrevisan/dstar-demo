@@ -50,7 +50,7 @@ defmodule DstarDemoWeb.SeoTest do
   end
 
   describe "the flash group" do
-    for path <- ["/", "/showcase", "/examples", "/explained", "/explained/lab"] do
+    for path <- ["/", "/tour", "/showcase", "/examples", "/explained", "/explained/lab"] do
       @path path
 
       test "comes after the H1 on #{path}", %{conn: conn} do

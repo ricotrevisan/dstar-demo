@@ -19,6 +19,9 @@
 
 // Include phoenix_html to handle method=PUT/DELETE in forms and buttons.
 import "phoenix_html"
+// Wraps fetch for the inbox on /tour, which shows its own traffic, so it has
+// to load before Datastar sends anything. A pass-through on every other page.
+import "./wire_tap"
 import "../vendor/datastar"
 // Establish Phoenix Socket and LiveView configuration.
 import {Socket} from "phoenix"
