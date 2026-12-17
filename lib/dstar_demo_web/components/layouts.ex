@@ -86,7 +86,7 @@ defmodule DstarDemoWeb.Layouts do
       id="site-header"
       class="site-header sticky top-0 z-30 border-b border-base-300 bg-base-100"
     >
-      <div class="mx-auto flex h-14 w-full max-w-[1480px] items-center justify-between gap-3 px-4 sm:px-6">
+      <div class="mx-auto flex h-14 w-full max-w-[1480px] items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6">
         <a href={~p"/"} class="site-brand" aria-label="Dstar, home">
           <img src={~p"/images/favicon.svg"} alt="" width="26" height="26" /> Dstar
         </a>
@@ -111,6 +111,17 @@ defmodule DstarDemoWeb.Layouts do
             GitHub
           </a>
           <div class="ml-1 max-sm:hidden"><.theme_toggle /></div>
+          <%!-- The three-way toggle doesn't fit a 320px bar. Below 640px this
+          one button flips between light and dark instead. --%>
+          <button
+            id="site-theme-flip"
+            type="button"
+            class="site-theme-flip sm:hidden"
+            aria-label="Switch between light and dark"
+            data-on:click={"el.dataset.phxTheme = (document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) == 'dark' ? 'light' : 'dark'; el.dispatchEvent(new CustomEvent('phx:set-theme', {bubbles: true}))"}
+          >
+            <span aria-hidden="true"></span>
+          </button>
         </nav>
       </div>
     </header>

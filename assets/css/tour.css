@@ -57,6 +57,47 @@
   text-underline-offset: 6px;
 }
 
+/* Below 640px the three-way theme toggle doesn't fit, and this one button
+   flips between light and dark instead. One glyph for both directions: a
+   circle, half filled. */
+.site-theme-flip {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 1px solid var(--color-base-300);
+  border-radius: 9999px;
+  color: color-mix(in oklab, var(--color-base-content) 75%, transparent);
+  cursor: pointer;
+}
+.site-theme-flip > span {
+  width: 0.95rem;
+  height: 0.95rem;
+  border: 1.5px solid currentColor;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+}
+@media (min-width: 640px) {
+  .site-theme-flip {
+    display: none;
+  }
+}
+@media (max-width: 639px) {
+  .site-navlink {
+    padding-inline: 0.4rem;
+  }
+}
+/* Fits a 320px phone even where the browser takes 15px for a scrollbar. */
+@media (max-width: 399px) {
+  .site-brand {
+    font-size: 15px;
+  }
+  .site-navlink {
+    padding-inline: 0.3rem;
+    font-size: 13.5px;
+  }
+}
+
 .tour {
   --p-sans: "Hubot Sans", ui-sans-serif, system-ui, sans-serif;
   --p-mono: "Monaspace Neon", ui-monospace, "SF Mono", Menlo, monospace;
