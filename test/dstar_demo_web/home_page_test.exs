@@ -124,7 +124,7 @@ defmodule DstarDemoWeb.HomePageTest do
     document = conn |> get(~p"/") |> html_response(200) |> LazyHTML.from_document()
     ending = LazyHTML.query(document, "#try-dstar")
 
-    assert LazyHTML.text(ending) =~ ~s({:dstar, "~> 0.4.1"})
+    assert LazyHTML.text(ending) =~ ~s({:dstar, "~> 1.0.0-rc.1"})
     hrefs = ending |> LazyHTML.query("a") |> LazyHTML.attribute("href")
 
     for {href, _title, _body} <- DstarDemoWeb.ExplainerComponents.try_links() do

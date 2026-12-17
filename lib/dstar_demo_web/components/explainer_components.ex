@@ -293,12 +293,12 @@ defmodule DstarDemoWeb.ExplainerComponents do
         <.section_heading>Try it</.section_heading>
         <.para :if={@inner_block != []}>{render_slot(@inner_block)}</.para>
         <.para>
-          Dstar is a Hex package. Add it next to Phoenix, and a page is one module and one
-          router line:
+          This demo runs the Dstar 1.0 release candidate. To try it, add this dependency
+          alongside Phoenix:
         </.para>
       </div>
       <div class="mt-5">
-        <.code_block label="mix.exs" code={~s|{:dstar, "~> 0.4.1"}|} />
+        <.code_block label="mix.exs" code={~s|{:dstar, "~> 1.0.0-rc.1"}|} />
       </div>
       <ul class="mt-6 grid gap-px border border-base-300 bg-base-300 sm:grid-cols-2">
         <li :for={{href, title, body} <- @links} class="bg-base-100">
