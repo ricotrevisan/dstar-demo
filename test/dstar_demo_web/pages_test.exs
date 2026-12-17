@@ -347,7 +347,9 @@ defmodule DstarDemoWeb.PagesTest do
     assert patched_signals(conn) == %{}
   end
 
-  test "clearing keeps the draft bound; removing only deletes its copy", %{conn: conn} do
+  test "an empty string clears the bound draft and nil removes only its unbound copy", %{
+    conn: conn
+  } do
     signals = %{"draft" => "first-note", "ephemeral" => "saved"}
 
     clear = post_event(conn, ~p"/signals", "clear", signals)

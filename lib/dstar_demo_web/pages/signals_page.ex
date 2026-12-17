@@ -158,14 +158,14 @@ defmodule DstarDemoWeb.SignalsPage do
           "Bindings and expressions react locally before any request reaches Phoenix.",
           "handle_event/3 receives the request signals already read.",
           "patch_signals/2 can clear a bound field with an empty string.",
-          "remove_signals/2 deletes an unbound key from future requests."
+          "Patching a signal with nil removes its key from future requests."
         ]} />
 
         <.prose>
           In Datastar 1.0.1, removing a signal can leave its input and preview showing stale
           values, even after you type again. Clear the bound <code>draft</code> with an empty
-          string instead. Only remove <code>ephemeral</code>, a copy that no element reads
-          directly. Click Read after either change to inspect the next request.
+          string instead. Patch <code>ephemeral</code> with <code>nil</code> to remove the copy
+          that no element reads directly. Click Read after either change to inspect the next request.
         </.prose>
 
         <div class="mt-6">
@@ -223,7 +223,7 @@ defmodule DstarDemoWeb.SignalsPage do
 
   def handle_event(conn, "remove", signals) do
     conn
-    |> remove_signals("ephemeral")
+    |> patch_signals(%{ephemeral: nil})
     |> show_request(signals, "Removed ephemeral", current_tick(signals))
   end
 

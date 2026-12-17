@@ -468,7 +468,7 @@ defmodule DstarDemoWeb.Snippets do
 
       def handle_event(conn, "remove", signals) do
         conn
-        |> remove_signals("ephemeral")
+        |> patch_signals(%{ephemeral: nil})
         |> show_request(signals, "Removed ephemeral", current_tick(signals))
       end
       """,
@@ -505,10 +505,8 @@ defmodule DstarDemoWeb.Snippets do
       note: """
       This is the one page where the two frameworks disagree about where state
       lives rather than one doing the same job better. LiveView's assigns are
-      server-authoritative: the client cannot invent a field, so there is nothing
-      to validate, no `remove_signals/2` to need, and no way for a stale client
-      value to reach a handler. That is genuinely simpler and genuinely safer,
-      and for most applications it is the right default.
+      stored on the server, so clearing an assign doesn't require a patch to a
+      client signal. A handler still needs to validate event parameters.
 
       Dstar's signals are client-owned and arrive with every event, which is what
       makes an inspector like this one possible — and it means every handler must
