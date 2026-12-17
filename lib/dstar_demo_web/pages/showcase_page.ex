@@ -13,17 +13,8 @@ defmodule DstarDemoWeb.ShowcasePage do
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-base-100 text-base-content">
-      <div class="mx-auto w-full max-w-[1100px] px-5 py-10 sm:px-8">
-        <header class="flex flex-wrap items-center justify-between gap-3 border-b border-base-300 pb-5">
-          <a href={~p"/"} class="flex items-center gap-2.5 text-sm font-semibold tracking-tight">
-            <span class="grid size-7 place-items-center bg-primary text-primary-content">
-              <.icon name="hero-bolt-micro" class="size-4" />
-            </span>
-            Dstar Demo
-          </a>
-          <Layouts.theme_toggle />
-        </header>
-
+      <Layouts.site_header current="showcase" />
+      <div class="mx-auto w-full max-w-[1100px] px-5 pt-2 pb-10 sm:px-8">
         <h1 class="mt-10 max-w-[68ch] text-4xl font-semibold tracking-tight sm:text-5xl">
           Dstar server UI showcase
         </h1>
@@ -52,7 +43,7 @@ defmodule DstarDemoWeb.ShowcasePage do
 
         <a
           id="explainer-link"
-          href={~p"/"}
+          href={~p"/explained/inbox"}
           class="group mt-8 flex items-center justify-between gap-4 border border-primary/40 bg-primary/10 px-5 py-4 transition hover:border-primary"
         >
           <span>

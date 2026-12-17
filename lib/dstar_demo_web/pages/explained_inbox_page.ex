@@ -1,4 +1,4 @@
-defmodule DstarDemoWeb.HomePage do
+defmodule DstarDemoWeb.ExplainedInboxPage do
   @moduledoc """
   The developer-experience story, in the shape of Ash's "Introducing
   Signals": an inbox grows feature by feature while a sticky diagram redraws
@@ -32,13 +32,13 @@ defmodule DstarDemoWeb.HomePage do
   @impl Dstar.Page
   def mount(conn, _params) do
     assign(conn,
-      page_title: "Simple and reactive Phoenix pages: Dstar",
+      page_title: "An inbox, in LiveView and in Dstar",
       meta: %{
         description:
           "Dstar keeps Phoenix pages simple and reactive: every click is a request answered with HTML patches, and live updates are one attribute where you need them. An inbox built with LiveView 1.8 and with Dstar, arrow by arrow.",
-        path: ~p"/",
+        path: ~p"/explained/inbox",
         image: "/images/og/home.png",
-        image_alt: "Simple and reactive Phoenix pages: an inbox in LiveView and in Dstar",
+        image_alt: "An inbox, in LiveView and in Dstar",
         type: "article",
         published: ~D[2026-10-14]
       },
@@ -122,7 +122,7 @@ defmodule DstarDemoWeb.HomePage do
     <.article_shell signals={%{stage: 1, dxFiles: "lv", dxLane: "ds", dxPr: "lv", dxView: "diagram"}}>
       <.lede
         eyebrow="An inbox grows up"
-        title="Simple and reactive Phoenix pages"
+        title="An inbox, in LiveView and in Dstar"
         byline="Rico Trevisan · October 2026"
       >
         <:dek>

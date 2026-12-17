@@ -6,7 +6,6 @@ defmodule DstarDemoWeb.ExplainerComponents do
   """
   use Phoenix.Component
 
-  import DstarDemoWeb.CoreComponents
   import DstarDemoWeb.DemoComponents, only: [code_block: 1, rich_text: 1]
 
   alias DstarDemoWeb.Layouts
@@ -27,31 +26,8 @@ defmodule DstarDemoWeb.ExplainerComponents do
       data-signals={@signals != %{} && Jason.encode!(@signals)}
       {@rest}
     >
-      <div class="mx-auto w-full max-w-[1100px] px-5 py-10 sm:px-8">
-        <header class="flex flex-wrap items-center justify-between gap-3 border-b border-base-300 pb-5">
-          <a href={~p"/"} class="flex items-center gap-2.5 text-sm font-semibold tracking-tight">
-            <span class="grid size-7 place-items-center bg-primary text-primary-content">
-              <.icon name="hero-bolt-micro" class="size-4" />
-            </span>
-            Dstar Demo
-          </a>
-          <nav class="flex items-center gap-4" aria-label="Site">
-            <a
-              href={~p"/explained"}
-              class="text-sm font-medium text-base-content/70 transition hover:text-base-content"
-            >
-              Explained
-            </a>
-            <a
-              href={~p"/showcase"}
-              class="text-sm font-medium text-base-content/70 transition hover:text-base-content"
-            >
-              Showcase
-            </a>
-            <Layouts.theme_toggle />
-          </nav>
-        </header>
-
+      <Layouts.site_header current="explained" />
+      <div class="mx-auto w-full max-w-[1100px] px-5 pt-2 pb-10 sm:px-8">
         {render_slot(@inner_block)}
       </div>
     </div>

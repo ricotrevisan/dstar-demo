@@ -1,7 +1,7 @@
 defmodule DstarDemoWeb.TourComponents do
   @moduledoc """
-  The chrome of `/tour`: the page shell that scopes its fonts and colours
-  (`assets/css/tour.css`), the top bar, and the code boxes.
+  The chrome of the landing page: the page shell that scopes its fonts and
+  colours (`assets/css/tour.css`), and the code boxes.
   """
   use Phoenix.Component
 
@@ -25,21 +25,9 @@ defmodule DstarDemoWeb.TourComponents do
       data-signals={@signals != %{} && Jason.encode!(@signals)}
       {@rest}
     >
-      <header class="sticky top-0 z-30 border-b border-base-300 bg-base-100">
-        <div class="mx-auto flex h-14 w-full max-w-[1480px] items-center justify-between gap-3 px-4 sm:px-6">
-          <a href={~p"/"} class="flex shrink-0 items-center gap-2.5 text-[15px] font-semibold">
-            <img src={~p"/images/favicon.svg"} alt="" width="26" height="26" /> Dstar
-          </a>
-          <div class="min-w-0 flex-1">{render_slot(@bar)}</div>
-          <nav class="flex shrink-0 items-center gap-1 sm:gap-2" aria-label="Site">
-            <a href="https://hexdocs.pm/dstar" class="tour-navlink max-sm:hidden">Docs</a>
-            <a href="https://github.com/ricotrevisan/dstar" class="tour-navlink max-sm:hidden">
-              GitHub
-            </a>
-            <Layouts.theme_toggle />
-          </nav>
-        </div>
-      </header>
+      <Layouts.site_header>
+        <:middle>{render_slot(@bar)}</:middle>
+      </Layouts.site_header>
 
       {render_slot(@inner_block)}
     </div>

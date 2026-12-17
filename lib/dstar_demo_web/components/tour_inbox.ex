@@ -1,6 +1,6 @@
 defmodule DstarDemoWeb.TourInbox do
   @moduledoc """
-  The inbox "X-ray" on `/tour`: three panes.
+  The inbox "X-ray" on the landing page: three panes.
 
   On the left a small working inbox. In the middle, every request it sends
   and every SSE frame that comes back, captured from the tab's real traffic
@@ -19,7 +19,7 @@ defmodule DstarDemoWeb.TourInbox do
   @external_resource @source
 
   # The page the inbox is on, and what tells its two streams apart.
-  @path "/tour"
+  @path "/"
   @stream "inbox"
 
   # The handlers, one block per function, each tagged with the kind of request
@@ -67,7 +67,7 @@ defmodule DstarDemoWeb.TourInbox do
   attr :unread, :integer, required: true
 
   def xray(assigns) do
-    bench = DstarDemoWeb.HomePage.bench_memory()
+    bench = DstarDemoWeb.ExplainedInboxPage.bench_memory()
 
     assigns =
       Map.merge(assigns, %{

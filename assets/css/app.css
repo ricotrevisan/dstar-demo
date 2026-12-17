@@ -2,7 +2,7 @@
    https://tailwindcss.com/docs/configuration */
 
 @import "tailwindcss" source(none);
-/* The /tour page: its own fonts and type, scoped under .tour. */
+/* The landing page (scoped under .tour) and the site header every page shares. */
 @import "./tour.css";
 @source "../css";
 @source "../js";

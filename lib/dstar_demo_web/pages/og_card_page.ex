@@ -11,7 +11,7 @@ defmodule DstarDemoWeb.OgCardPage do
   use DstarDemoWeb, :dstar_page
 
   alias DstarDemo.ChaosLab
-  alias DstarDemoWeb.HomePage
+  alias DstarDemoWeb.ExplainedInboxPage
   alias DstarDemoWeb.ExplainedLabPage
 
   @cards %{
@@ -94,12 +94,12 @@ defmodule DstarDemoWeb.OgCardPage do
     assigns =
       assign(assigns,
         stages: [{1, ""}, {2, ""}, {3, "The sidebar wants to know"}, {4, ""}, {5, ""}, {6, ""}],
-        bench: HomePage.bench_memory()
+        bench: ExplainedInboxPage.bench_memory()
       )
 
     ~H"""
     <div class="mx-auto w-[400px] scale-[0.9] [&_#dx-diagram>div:first-child]:hidden [&_#dx-diagram>div:last-child>p:last-child]:hidden">
-      <HomePage.arrows stages={@stages} bench={@bench} />
+      <ExplainedInboxPage.arrows stages={@stages} bench={@bench} />
     </div>
     """
   end
