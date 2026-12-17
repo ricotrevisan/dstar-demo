@@ -1,7 +1,7 @@
 defmodule DstarDemoWeb.TourComponents do
   @moduledoc """
-  The chrome of the landing page: the page shell that scopes its fonts and
-  colours (`assets/css/tour.css`), and the code boxes.
+  The chrome the landing page and the showcase share: the page shell that
+  scopes their fonts and colours (`assets/css/tour.css`), and the code boxes.
   """
   use Phoenix.Component
 
@@ -14,6 +14,7 @@ defmodule DstarDemoWeb.TourComponents do
 
   attr :signals, :map, default: %{}
   attr :class, :string, default: nil
+  attr :current, :string, default: nil, doc: "the site section to underline in the header"
   attr :rest, :global
   slot :bar, doc: "extra content for the top bar, between the mark and the links"
   slot :inner_block, required: true
@@ -25,7 +26,7 @@ defmodule DstarDemoWeb.TourComponents do
       data-signals={@signals != %{} && Jason.encode!(@signals)}
       {@rest}
     >
-      <Layouts.site_header>
+      <Layouts.site_header current={@current}>
         <:middle>{render_slot(@bar)}</:middle>
       </Layouts.site_header>
 

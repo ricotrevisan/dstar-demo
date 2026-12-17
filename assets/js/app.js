@@ -19,8 +19,8 @@
 
 // Include phoenix_html to handle method=PUT/DELETE in forms and buttons.
 import "phoenix_html"
-// Wraps fetch for the inbox on the landing page, which shows its own traffic, so it has
-// to load before Datastar sends anything. A pass-through on every other page.
+// Wraps fetch for the pages that show their own traffic (the X-rays), so it has to load
+// before Datastar sends anything. A pass-through on every other page.
 import "./wire_tap"
 import "../vendor/datastar"
 // Establish Phoenix Socket and LiveView configuration.
@@ -89,6 +89,22 @@ if (presenceRoom) {
     if (event.persisted) presenceLeaveSent = false
   })
 }
+
+// A switch that holds a stream open names the page event that ends it
+// (data-leave-event). Leaving with the switch on: say so. The browser drops
+// the connection, but the server only notices at its next liveness check,
+// and a broadcast that reaches the stream before then is patched into a
+// closed socket and logged as an error. The event ends the stream cleanly,
+// and takes this tab out of what every other tab sees.
+window.addEventListener("pagehide", () => {
+  const path = location.pathname.replace(/\/+$/, "")
+  const tabId = sessionStorage.getItem("dstar_demo_tab")
+
+  for (const el of document.querySelectorAll("[data-leave-event][aria-checked='true']")) {
+    const body = new Blob([JSON.stringify({csrf: csrfToken, tabId})], {type: "application/json"})
+    navigator.sendBeacon(`${path}/_event/${el.dataset.leaveEvent}`, body)
+  }
+})
 
 // Show progress bar on live navigation and form submits
 topbar.config({barColors: {0: "#29d"}, shadowColor: "rgba(0, 0, 0, .3)"})

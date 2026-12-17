@@ -12,8 +12,7 @@ This repo is the site at https://dstar.nocode-to-knowcode.com:
 
 - `/`: an inbox built with Phoenix 1.8 and LiveView and with Dstar, arrow by arrow
 - `/explained/lab`: the same inbox in six tabs, to break on purpose
-- `/showcase`: interactive Dstar demos
-- `/examples`: copyable patterns for common Phoenix tasks
+- `/showcase`: ten things people build, each a working page beside its wire and its handlers
 - `bench/`: a reproducible LiveView vs Dstar benchmark
 
 Library: [github.com/ricotrevisan/dstar](https://github.com/ricotrevisan/dstar).

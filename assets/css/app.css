@@ -4,6 +4,8 @@
 @import "tailwindcss" source(none);
 /* The landing page (scoped under .tour) and the site header every page shares. */
 @import "./tour.css";
+/* The showcase index and the demo-page layout, in the landing page's language. */
+@import "./showcase.css";
 @source "../css";
 @source "../js";
 @source "../../lib/dstar_demo_web";

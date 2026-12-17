@@ -241,7 +241,7 @@ defmodule DstarDemoWeb.PresencePage do
 
     ~H"""
     <.demo_shell
-      active="Presence"
+      active={~p"/presence"}
       title="Presence room"
       summary="Open this page in multiple tabs to see visitors join, leave, and send collaborative room pings through Phoenix Presence and Dstar patches."
       signals={

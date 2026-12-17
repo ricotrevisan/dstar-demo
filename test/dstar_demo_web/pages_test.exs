@@ -3,30 +3,37 @@ defmodule DstarDemoWeb.PagesTest do
 
   import Dstar.Test
 
-  test "GET /showcase", %{conn: conn} do
+  test "GET /showcase lists every demo once, by the thing people build", %{conn: conn} do
     conn = get(conn, ~p"/showcase")
     response = html_response(conn, 200)
 
-    assert response =~ "Dstar server UI showcase"
+    assert response =~ "Things people build."
 
     # Declared kebab-case so Datastar camelizes it to the exact "tabId"
     # signal the StreamRegistry reads — HTML lowercases attribute names,
     # so data-signals:tabId would silently create a "tabid" signal.
     assert response =~ ~s[data-signals:tab-id=]
-    showcase = response |> LazyHTML.from_document() |> LazyHTML.query("#showcase-map")
 
-    for path <- ~w(/collections /streaming /patch-lab /signals /presence) do
-      link = LazyHTML.query(showcase, "a[href='#{path}']")
-      assert LazyHTML.attribute(link, "href") == [path]
+    document = LazyHTML.from_document(response)
+    things = DstarDemoWeb.Showcase.all()
+
+    # One index: every demo that used to be split across /showcase and
+    # /examples is an entry here, in catalogue order, under its new name.
+    headings = LazyHTML.query(document, "#showcase-map > li h2 a")
+    assert LazyHTML.attribute(headings, "href") == Enum.map(things, & &1.path)
+
+    for thing <- things do
+      assert LazyHTML.text(headings) =~ thing.title
     end
 
-    examples_link = LazyHTML.query(showcase, "a[href='/examples']")
-    assert LazyHTML.attribute(examples_link, "href") == ["/examples"]
+    assert Enum.sort(Enum.map(things, & &1.path)) ==
+             Enum.sort(
+               ~w(/collections /streaming /patch-lab /signals /presence) ++
+                 ~w(/commands /search /components /scripts /auth)
+             )
 
-    for path <- ~w(/commands /search /components /scripts /auth) do
-      link = LazyHTML.query(showcase, "a[href='#{path}']")
-      assert LazyHTML.attribute(link, "href") == []
-    end
+    refute response =~ "Examples / Reference"
+    refute response =~ ~s[href="/examples"]
 
     # Restyled onto theme tokens — no leftover hardcoded dark utilities.
     refute response =~ "bg-zinc-950"
@@ -34,22 +41,61 @@ defmodule DstarDemoWeb.PagesTest do
     refute response =~ "bg-emerald-300"
   end
 
-  test "GET /examples", %{conn: conn} do
-    response = conn |> get(~p"/examples") |> html_response(200)
-    document = LazyHTML.from_document(response)
-    reference = LazyHTML.query(document, "#reference-map")
+  test "GET /showcase shows every demo: the live ones running, the rest drawn", %{conn: conn} do
+    document = conn |> get(~p"/showcase") |> html_response(200) |> LazyHTML.from_document()
 
-    assert response =~ "Examples / Reference"
+    for thing <- DstarDemoWeb.Showcase.all() do
+      entry = LazyHTML.query(document, "#" <> DstarDemoWeb.Showcase.dom_id(thing))
 
-    for path <- ~w(/commands /search /components /scripts /auth) do
-      link = LazyHTML.query(reference, "a[href='#{path}']")
-      assert LazyHTML.attribute(link, "href") == [path]
+      case thing.preview do
+        :live ->
+          # The demo's own working part, and a wire log told which requests are its.
+          assert Enum.count(LazyHTML.query(entry, ".sc-live [data-wire]")) == 1,
+                 "#{thing.path} has no wire beside its live preview"
+
+        :still ->
+          still = LazyHTML.query(entry, "a.sc-still")
+          assert LazyHTML.attribute(still, "href") == [thing.path]
+          # A drawing, not content: the heading and link above it say what it is.
+          assert LazyHTML.attribute(still, "aria-hidden") == ["true"]
+          assert LazyHTML.attribute(still, "tabindex") == ["-1"]
+      end
     end
 
-    for path <- ~w(/collections /streaming /patch-lab /signals /presence) do
-      link = LazyHTML.query(reference, "a[href='#{path}']")
-      assert LazyHTML.attribute(link, "href") == []
-    end
+    # The search preview is the demo's own input, posting this page's event.
+    [search] =
+      document
+      |> LazyHTML.query("#thing-search #search-query")
+      |> LazyHTML.attribute("data-on:input__debounce.240ms")
+
+    assert search =~ "/_event/search"
+    assert attribute(document, "#wire-search", "data-wire-events") == ["search"]
+
+    # The job preview is the demo's own button, opening this page's stream.
+    [start] = attribute(document, "#thing-streaming #start-stream", "data-on:click")
+    assert start =~ "retryMaxCount: 0"
+    assert attribute(document, "#wire-job", "data-wire-stream") == [""]
+  end
+
+  test "the showcase previews are answered by the demos' own handlers", %{conn: conn} do
+    search = post_event(conn, ~p"/showcase", "search", %{"query" => "stream", "segment" => "all"})
+
+    assert_patched_element(search, "#search-results")
+    assert sse_body(search) =~ "Northstar Metrics"
+    refute sse_body(search) =~ "datastar-patch-signals"
+
+    job = post_json(build_conn(), ~p"/showcase", %{"tabId" => "showcase-preview-tab"})
+
+    assert_patched_signals(job, %{streamStatus: "complete", progress: 100})
+    assert sse_body(job) =~ "selector #activity-log"
+
+    assert Dstar.Utility.StreamRegistry.owner(
+             {{:dstar_demo, :streaming_dashboard}, "showcase-preview-tab"}
+           ) == :error
+  end
+
+  test "GET /examples moves permanently to the one index", %{conn: conn} do
+    assert conn |> get("/examples") |> redirected_to(301) == "/showcase"
   end
 
   test "GET /commands", %{conn: conn} do
@@ -103,7 +149,8 @@ defmodule DstarDemoWeb.PagesTest do
   end
 
   test "demo pages render unique DOM ids for stable Datastar patch targets", %{conn: conn} do
-    for {path, _marker} <- demo_pages() do
+    # The index too: it embeds two demos' working parts side by side.
+    for {path, _marker} <- demo_pages() ++ [{~p"/showcase", nil}] do
       response =
         conn
         |> recycle()
@@ -407,17 +454,27 @@ defmodule DstarDemoWeb.PagesTest do
   # presence_page_test.exs — but it is the largest page in the repo and the one
   # whose shell conversion carried the most risk, so the shell assertions run
   # against it too.
-  test "demo pages render the documentation shell", %{conn: conn} do
-    for {path, _marker} <- demo_pages() ++ [{~p"/presence", nil}] do
-      response = conn |> recycle() |> get(path) |> html_response(200)
+  test "demo pages still on the documentation shell render it", %{conn: conn} do
+    things = DstarDemoWeb.Showcase.all()
 
-      # Persistent sidebar, grouped into the curated showcase and reference pages.
-      assert response =~ ~s[aria-label="Demos"]
-      assert response =~ "Showcase"
-      assert response =~ "Examples / Reference"
-      assert response =~ ~s[href="/examples"]
-      assert response =~ ~s[href="/commands"]
-      assert response =~ ~s[href="/presence"]
+    for path <- shell_pages() do
+      response = conn |> recycle() |> get(path) |> html_response(200)
+      document = LazyHTML.from_document(response)
+
+      # Persistent sidebar: the showcase's own list, under its own names, so a
+      # demo is called the same thing here as on the index.
+      nav = LazyHTML.query(document, "nav[aria-label='Demos']")
+      hrefs = nav |> LazyHTML.query("a") |> LazyHTML.attribute("href")
+      expected = ["/showcase" | Enum.map(things, & &1.path)]
+      # Rendered twice: in the sub-lg disclosure and in the sidebar.
+      assert hrefs == expected ++ expected
+
+      current = LazyHTML.query(nav, "a[aria-current='page']")
+      assert current |> LazyHTML.attribute("href") |> Enum.uniq() == [path]
+      assert LazyHTML.text(current) =~ DstarDemoWeb.Showcase.fetch!(path).title
+
+      refute response =~ "Examples / Reference"
+      refute response =~ ~s[href="/examples"]
 
       # The three documentation sections, and the jump links to them.
       assert response =~ ~s[id="demo"]
@@ -431,26 +488,89 @@ defmodule DstarDemoWeb.PagesTest do
     end
   end
 
-  test "every demo page advertises and renders its LiveView comparison", %{conn: conn} do
-    for {path, _marker} <- demo_pages() ++ [{~p"/presence", nil}] do
+  test "demo pages on the X-ray layout show the demo, its wire and its handlers", %{conn: conn} do
+    for {path, module, handler} <- [
+          {~p"/search", "ActiveSearchPage", ~s|def handle_event(conn, "search", signals) do|},
+          {~p"/streaming", "StreamingDashboardPage", "def handle_connect(conn, _params) do"}
+        ] do
+      response = conn |> recycle() |> get(path) |> html_response(200)
+      document = LazyHTML.from_document(response)
+      thing = DstarDemoWeb.Showcase.fetch!(path)
+
+      assert document |> LazyHTML.query("h1") |> LazyHTML.text() == thing.title <> "."
+      assert attribute(document, "#site-header a[aria-current='page']", "href") == ["/showcase"]
+
+      # Three panes: the working thing, one wire log, and the server's code.
+      assert Enum.count(LazyHTML.query(document, "#demo .xr-panes > .xr-pane")) == 3
+      assert Enum.count(LazyHTML.query(document, "#demo [data-wire]")) == 1
+      assert attribute(document, "#xr-log", "data-wire-nav") == [""]
+
+      # The code is the page's own, read from its file: the router line, then
+      # the handlers, each tagged so the wire tap can light it up.
+      code = document |> LazyHTML.query("#demo .xr-code") |> LazyHTML.text()
+      assert code =~ ~s|dstar "#{path}", #{module}|
+      assert code =~ handler
+      assert code =~ "read from the running file"
+      refute code =~ "xray:"
+
+      assert Enum.count(LazyHTML.query(document, "#demo .xr-code pre.hl[data-xr-fn] span")) > 0
+
+      # Back to the index, and on to the next demo.
+      assert "/showcase" in attribute(document, "nav.dm-next a", "href")
+      assert DstarDemoWeb.Showcase.next(path).path in attribute(document, "nav.dm-next a", "href")
+
+      # The old shell is gone from these pages.
+      refute response =~ ~s[aria-label="Demos"]
+      refute response =~ ~s[id="how-it-works"]
+    end
+  end
+
+  test "the X-ray tells the wire tap which requests are the demo's", %{conn: conn} do
+    search = conn |> get(~p"/search") |> html_response(200) |> LazyHTML.from_document()
+    assert attribute(search, "#xr-log", "data-wire-events") == ["search"]
+    assert attribute(search, "#xr-log", "data-wire-stream") == []
+
+    assert attribute(search, ".xr-code [data-xr-fn]", "data-xr-fn") == [
+             "template",
+             "event:search"
+           ]
+
+    job = build_conn() |> get(~p"/streaming") |> html_response(200) |> LazyHTML.from_document()
+    assert attribute(job, "#xr-log", "data-wire-stream") == [""]
+
+    assert attribute(job, ".xr-code [data-xr-fn]", "data-xr-fn") ==
+             ["template", "connect", "connect", "info", "info"]
+  end
+
+  test "every demo page renders its LiveView comparison", %{conn: conn} do
+    for path <- all_pages() do
       response = conn |> recycle() |> get(path) |> html_response(200)
 
-      assert response =~ ~s[href="#comparison"], "#{path} has no comparison jump link"
       assert response =~ ~s[id="comparison"], "#{path} renders no comparison section"
-      assert response =~ "If this were LiveView"
+
+      if path in shell_pages() do
+        assert response =~ ~s[href="#comparison"], "#{path} has no comparison jump link"
+        assert response =~ "If this were LiveView"
+      else
+        assert response =~ "Where LiveView differs"
+      end
 
       # The design spec requires the LiveView side be explicitly labelled
       # illustrative, since nothing compiles or runs it. The label lives on the
       # code pane's own caption.
-      assert response =~ "illustrative", "#{path} does not label the LiveView side illustrative"
+      captions = response |> LazyHTML.from_document() |> LazyHTML.query("#comparison figcaption")
+
+      assert LazyHTML.text(captions) =~ "illustrative",
+             "#{path} does not label the LiveView side illustrative"
     end
   end
 
-  # The comparisons no longer render a <:note>, but their prose is still written
-  # by hand in HEEx, where a stray backtick or ** would show up literally rather
-  # than as markup. That is how the note bug reached the final review gate.
+  # Comparison prose is written by hand in HEEx on the shell pages, and comes
+  # from Snippets' notes on the X-ray pages. Either way a stray backtick or **
+  # would show up literally rather than as markup. That is how the note bug
+  # reached the final review gate.
   test "comparison prose shows no literal markup markers", %{conn: conn} do
-    for {path, _marker} <- demo_pages() ++ [{~p"/presence", nil}] do
+    for path <- all_pages() do
       response = conn |> recycle() |> get(path) |> html_response(200)
 
       comparison =
@@ -471,10 +591,19 @@ defmodule DstarDemoWeb.PagesTest do
     document = LazyHTML.from_document(response)
     captions = document |> LazyHTML.query("#comparison figcaption") |> LazyHTML.text()
 
-    # One pane is captioned with the real source path it was excerpted from; the
-    # other is captioned "illustrative", because nothing compiles or runs it.
+    # The LiveView pane is captioned "illustrative", because nothing compiles or
+    # runs it. The Dstar side is the server pane above, captioned with the real
+    # file it was read from.
     assert captions =~ "illustrative"
-    assert captions =~ "lib/dstar_demo_web/pages/active_search_page.ex"
+
+    assert document |> LazyHTML.query(".xr-code-file") |> LazyHTML.text() =~
+             "active_search_page.ex"
+
+    # The X-ray page states where LiveView is the better tool, not only where
+    # Dstar is: the conceding note is rendered, as prose.
+    note = document |> LazyHTML.query("#comparison .dm-prose") |> LazyHTML.text()
+    assert note =~ "LiveView needs less wiring here."
+    assert note =~ "Dstar's one real advantage"
 
     # The LiveView snippet is displayed as highlighted source, so its bindings
     # appear as escaped text rather than as live attributes on this page.
@@ -487,11 +616,14 @@ defmodule DstarDemoWeb.PagesTest do
   # ("ComponentStage is a Dstar.Component: UI plus handle_event/3."). That
   # sentence is real page content the next test asserts, so the string cannot
   # double as a tombstone for the eyebrow.
+  #
+  # /streaming is absent for the same reason: its eyebrow was "SSE stream", and
+  # the page now shows its own handlers, whose comment says Dstar.Page.Plug
+  # "opens the SSE stream".
   test "the dropped eyebrow no longer renders anywhere", %{conn: conn} do
     for {path, eyebrow} <- [
           {~p"/commands", "Form Data"},
           {~p"/search", "Signal search"},
-          {~p"/streaming", "SSE stream"},
           {~p"/patch-lab", "DOM patch modes"},
           {~p"/signals", "Inspector"},
           {~p"/scripts", "Client actions"}
@@ -501,7 +633,7 @@ defmodule DstarDemoWeb.PagesTest do
     end
   end
 
-  test "each page's facts survive as key points inside How it works", %{conn: conn} do
+  test "each page's facts survive as key points", %{conn: conn} do
     for {path, fact} <- [
           {~p"/commands", "novalidate keeps the browser from intercepting the demo."},
           {~p"/search", "data-bind keeps the query and segment on the client."},
@@ -518,12 +650,14 @@ defmodule DstarDemoWeb.PagesTest do
     end
   end
 
-  test "each page renders a highlighted wiring snippet", %{conn: conn} do
-    for {path, _marker} <- demo_pages() ++ [{~p"/presence", nil}] do
-      response = conn |> recycle() |> get(path) |> html_response(200)
-      # Makeup emits token spans; the .hl wrapper carries our token colours.
-      assert response =~ ~s[class="hl min-w-0"]
-      assert response =~ ~s[<span class="]
+  test "each page renders highlighted Dstar code", %{conn: conn} do
+    for path <- all_pages() do
+      document = conn |> recycle() |> get(path) |> html_response(200) |> LazyHTML.from_document()
+
+      # Makeup emits token spans; the .hl wrapper carries our token colours. On
+      # the shell that is the wiring snippet; on the X-ray, the server pane.
+      selector = if path in shell_pages(), do: "figure.hl pre span", else: ".xr-code pre.hl span"
+      assert Enum.count(LazyHTML.query(document, selector)) > 0, "#{path} highlights no code"
     end
   end
 
@@ -545,17 +679,28 @@ defmodule DstarDemoWeb.PagesTest do
     assert response =~ "on_mount"
   end
 
+  # Every demo. The two on the X-ray layout are named for the thing people
+  # build; the rest keep their old headings until they are converted.
   defp demo_pages do
     [
       {~p"/commands", "Form data validation"},
-      {~p"/search", "Active search"},
-      {~p"/streaming", "Progressive SSE workflow"},
+      {~p"/search", "Search as you type."},
+      {~p"/streaming", "A long job with progress."},
       {~p"/patch-lab", "morph lab"},
       {~p"/components", "Server-rendered components"},
       {~p"/signals", "Signal-native UI"},
       {~p"/scripts", "Script helpers"},
       {~p"/auth", "One authentication flow"}
     ]
+  end
+
+  defp all_pages, do: Enum.map(demo_pages(), &elem(&1, 0)) ++ [~p"/presence"]
+
+  # The pages still on DemoComponents.demo_shell/1.
+  defp shell_pages, do: all_pages() -- [~p"/search", ~p"/streaming"]
+
+  defp attribute(document, selector, name) do
+    document |> LazyHTML.query(selector) |> LazyHTML.attribute(name)
   end
 
   defp post_event(conn, page_path, event, signals) do

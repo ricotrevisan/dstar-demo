@@ -1,5 +1,30 @@
 defmodule DstarDemoWeb.ActiveSearchPage do
+  @moduledoc """
+  `/search`: search as you type.
+
+  `demo/1` is the working part on its own, so `/showcase` can run it as a
+  preview; that page hands the "search" event straight to `handle_event/3`
+  here.
+
+  The lines between the xray markers are shown on the page, verbatim, by
+  `DstarDemoWeb.XrayComponents`, so keep them readable.
+  """
   use DstarDemoWeb, :dstar_page
+
+  import DstarDemoWeb.XrayComponents
+
+  @blocks DstarDemoWeb.XraySource.read!(__ENV__.file)
+
+  @segments ~w(all workflow dashboard tool)
+
+  # One line of guidance at a time; @guide_on moves it on as rows cross the
+  # wire (see XrayComponents.guide/1).
+  @guide [
+    "Type in the box, then stop for a moment and watch the middle column.",
+    "One request went up and one patch came back. Now press “Workflow”.",
+    "The same event and the same handler. The button only changed a signal first."
+  ]
+  @guide_on "evt.detail.kind == 'close' && ($_step = $_step == 0 ? 1 : $segment != 'all' ? 2 : $_step)"
 
   @items [
     %{
@@ -46,6 +71,12 @@ defmodule DstarDemoWeb.ActiveSearchPage do
     results = search("", "all")
 
     assign(conn,
+      page_title: "Search as you type, with Dstar",
+      meta: %{
+        description:
+          "A search box that filters as you type, in Phoenix with Dstar: one request up, one HTML patch back, shown beside the wire and the handler that answered.",
+        path: ~p"/search"
+      },
       query: "",
       segment: "all",
       results: results,
@@ -55,127 +86,99 @@ defmodule DstarDemoWeb.ActiveSearchPage do
 
   @impl Dstar.Page
   def render(assigns) do
-    assigns = Map.put(assigns, :snippet, DstarDemoWeb.Snippets.fetch!(:active_search))
+    assigns =
+      Map.merge(assigns, %{
+        blocks: @blocks,
+        guide: @guide,
+        guide_on: @guide_on,
+        comparison: DstarDemoWeb.Snippets.fetch!(:active_search)
+      })
 
     ~H"""
-    <.demo_shell
-      active="Active Search"
-      title="Active search"
-      summary="Typing changes Datastar signals, the server filters local data, and only the result panel is patched back."
-      signals={%{query: @query, segment: @segment}}
+    <.demo_page
+      path={~p"/search"}
+      route={~s|dstar "/search", ActiveSearchPage|}
+      file="active_search_page.ex"
+      blocks={@blocks}
+      events="search"
+      guide={@guide}
+      guide_on={@guide_on}
+      points={[
+        "data-bind keeps the query and segment on the client.",
+        "Typing posts a page event with the latest signals.",
+        "Only #search-results is patched, not the input chrome.",
+        "Empty and no-results states are server-rendered."
+      ]}
+      comparison={@comparison}
     >
-      <:demo>
-        <section class="border border-base-300 bg-base-200 p-5">
-          <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <label class="block min-w-0 flex-1">
-              <span class="mb-2 block text-sm font-medium text-base-content/80">
-                Search inventory
-              </span>
-              <div class="relative">
-                <.icon
-                  name="hero-magnifying-glass"
-                  class="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-base-content/45"
-                />
-                <input
-                  id="search-query"
-                  data-bind:query
-                  data-indicator="_searchPending"
-                  data-on:input__debounce.240ms={event("search")}
-                  value={@query}
-                  placeholder="Try stream, patch, signal, or owner names"
-                  autocomplete="off"
-                  class="w-full rounded-md border border-base-300 bg-base-100 py-3 pr-3 pl-10 text-base text-base-content transition placeholder:text-base-content/65 focus:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                />
-              </div>
-            </label>
+      <:browser>
+        <.demo query={@query} segment={@segment} results={@results} />
+      </:browser>
+      <:not_shown>
+        Not shown: <code>result_panel/1</code>, the component the handler renders, and the twelve
+        records it searches.
+      </:not_shown>
+    </.demo_page>
+    """
+  end
 
-            <div class="flex flex-wrap gap-2" aria-label="Search segment">
-              <button
-                :for={segment <- ["all", "workflow", "dashboard", "tool"]}
-                id={"search-segment-#{segment}"}
-                data-indicator="_searchPending"
-                data-on:click={"$segment = '#{segment}'; #{event("search")}"}
-                class={[
-                  "rounded-md border px-3 py-2 text-sm font-medium capitalize transition",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                  @segment == segment && "border-primary bg-primary text-primary-content",
-                  @segment != segment &&
-                    "border-base-300 text-base-content/80 hover:border-base-content/40 hover:bg-base-100"
-                ]}
-              >
-                {segment}
-              </button>
-            </div>
-          </div>
+  @doc """
+  The search box, its segment buttons and the results. It declares its own
+  signals, so it works on any page whose module answers the "search" event.
+  """
+  attr :query, :string, default: ""
+  attr :segment, :string, default: "all"
+  attr :results, :list, default: nil
 
-          <div
-            data-show="$_searchPending"
-            class="mt-5 border border-info/30 bg-info/10 px-3 py-2 text-sm text-base-content"
-          >
-            Updating results
-          </div>
+  def demo(assigns) do
+    results = assigns.results || search(assigns.query, assigns.segment)
+    assigns = Map.merge(assigns, %{results: results, segments: @segments})
 
-          <.result_panel
-            results={@results}
-            query={@query}
-            segment={@segment}
-            result_count={@result_count}
-          />
-        </section>
-      </:demo>
-
-      <:how_it_works>
-        <.key_points items={[
-          "data-bind keeps the query and segment on the client.",
-          "Typing posts a page event with the latest signals.",
-          "Only #search-results is patched, not the input chrome.",
-          "Empty and no-results states are server-rendered."
-        ]} />
-
-        <.prose>
-          <code class="font-mono text-sm">data-bind:query</code>
-          keeps the query on the client, and
-          <code class="font-mono text-sm">data-on:input__debounce.240ms</code>
-          posts a page event with the current signals 240ms after you stop typing. The handler
-          filters and patches <code class="font-mono text-sm">#search-results</code>
-          alone — and deliberately does not echo the query back, because a patch landing while you
-          are still typing would clobber the input.
-        </.prose>
-
-        <div class="mt-6">
-          <.code_block
-            language={@snippet.wiring_language}
-            label={@snippet.source}
-            code={@snippet.wiring}
-          />
-        </div>
-      </:how_it_works>
-
-      <:comparison>
-        <.prose>
-          Both sides debounce at 240ms, filter the same local dataset, and render
-          the same empty and no-results states.
-        </.prose>
-
-        <.compare>
-          <:dstar>
-            <.code_block
-              language={@snippet.wiring_language}
-              label={@snippet.source}
-              code={@snippet.wiring}
-            />
-          </:dstar>
-
-          <:liveview>
-            <.code_block language="elixir" label="illustrative" code={@snippet.liveview} />
-          </:liveview>
-        </.compare>
-      </:comparison>
-    </.demo_shell>
+    ~H"""
+    <div class="dm-search" data-signals={Jason.encode!(%{query: @query, segment: @segment})}>
+      <label class="dm-label" for="search-query">
+        Search the inventory <span data-show="$_searchPending" style="display: none">searching…</span>
+      </label>
+      <%!-- xray:begin --%>
+      <input
+        id="search-query"
+        class="dm-input"
+        placeholder="Try stream or patch"
+        autocomplete="off"
+        value={@query}
+        data-bind:query
+        data-indicator="_searchPending"
+        data-on:input__debounce.240ms={event("search")}
+      />
+      <%!-- xray:end --%>
+      <div class="dm-segments" role="group" aria-label="Kind of record">
+        <button
+          :for={segment <- @segments}
+          id={"search-segment-#{segment}"}
+          type="button"
+          class={["xr-btn capitalize", @segment == segment && "is-on"]}
+          data-class:is-on={"$segment == '#{segment}'"}
+          data-indicator="_searchPending"
+          data-on:click={"$segment = '#{segment}'; #{event("search")}"}
+        >
+          {segment}
+        </button>
+      </div>
+      <div class="xr-target" data-xr-target="search-results">
+        <span class="xr-tag">#search-results</span>
+        <.result_panel
+          results={@results}
+          query={@query}
+          segment={@segment}
+          result_count={length(@results)}
+        />
+      </div>
+    </div>
     """
   end
 
   @impl Dstar.Page
+  # xray:begin
   def handle_event(conn, "search", signals) do
     query = String.trim(signals["query"] || "")
     segment = signals["segment"] || "all"
@@ -191,6 +194,8 @@ defmodule DstarDemoWeb.ActiveSearchPage do
     )
   end
 
+  # xray:end
+
   attr :results, :list, required: true
   attr :query, :string, required: true
   attr :segment, :string, required: true
@@ -198,51 +203,24 @@ defmodule DstarDemoWeb.ActiveSearchPage do
 
   def result_panel(assigns) do
     ~H"""
-    <div id="search-results" class="mt-5 border border-base-300 bg-base-100">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-base-300 px-4 py-3">
-        <div>
-          <p class="text-sm font-semibold text-base-content">{@result_count} matches</p>
-          <p class="font-mono text-xs text-base-content/65">
-            query: {if @query == "", do: "empty", else: @query} · segment: {@segment}
-          </p>
-        </div>
-        <.pill label="server patch" tone="info" />
-      </div>
-
-      <div class="divide-y divide-base-300">
-        <div :if={@query == "" and @segment == "all"} class="px-4 py-8">
-          <p class="text-sm font-semibold text-base-content">
-            Start typing to narrow the inventory.
-          </p>
-          <p class="mt-1 text-sm text-base-content/65">
-            The first render still shows the full local dataset so there is something real to scan.
-          </p>
-        </div>
-
-        <div :if={@results == []} class="px-4 py-8">
-          <p class="text-sm font-semibold text-base-content">No matching records.</p>
-          <p class="mt-1 text-sm text-base-content/65">
-            Try a broader term or switch the segment back to all.
-          </p>
-        </div>
-
-        <article :for={item <- @results} class="px-4 py-3 transition hover:bg-base-200">
-          <div class="flex flex-wrap items-start justify-between gap-3">
-            <div class="min-w-0">
-              <h2 class="truncate text-sm font-semibold text-base-content">{item.name}</h2>
-              <p class="mt-1 text-xs text-base-content/65">{item.type} · {item.owner}</p>
-            </div>
-            <div class="flex flex-wrap gap-1">
-              <span
-                :for={tag <- item.tags}
-                class="bg-base-200 px-2 py-1 font-mono text-xs text-base-content/70"
-              >
-                {tag}
-              </span>
-            </div>
-          </div>
-        </article>
-      </div>
+    <div id="search-results" class="dm-results">
+      <p class="dm-results-head">
+        <b>{@result_count} {if(@result_count == 1, do: "match", else: "matches")}</b>
+        <span>query: {if(@query == "", do: "empty", else: @query)} · segment: {@segment}</span>
+      </p>
+      <p :if={@query == "" and @segment == "all"} class="dm-results-note">
+        Everything, until you type. This first list came with the page.
+      </p>
+      <p :if={@results == []} class="dm-results-note">
+        No matching records. Try a broader term, or go back to “All”.
+      </p>
+      <ul :if={@results != []}>
+        <li :for={item <- @results}>
+          <b>{item.name}</b>
+          <span>{item.type} · {item.owner}</span>
+          <span class="dm-tags"><code :for={tag <- item.tags}>{tag}</code></span>
+        </li>
+      </ul>
     </div>
     """
   end

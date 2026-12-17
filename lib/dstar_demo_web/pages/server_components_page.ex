@@ -14,7 +14,7 @@ defmodule DstarDemoWeb.ServerComponentsPage do
 
     ~H"""
     <.demo_shell
-      active="Components"
+      active={~p"/components"}
       title="Server-rendered components"
       summary="A Dstar.Component owns the stage UI and its event handlers. This page embeds it on first render; events dispatch straight to the component."
       signals={%{component_kind: @component_kind, render_count: @render_count}}

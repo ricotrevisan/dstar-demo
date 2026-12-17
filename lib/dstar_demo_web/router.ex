@@ -25,7 +25,6 @@ defmodule DstarDemoWeb.Router do
     dstar("/explained", ExplainedIndexPage)
     dstar("/explained/inbox", ExplainedInboxPage)
     dstar("/explained/lab", ExplainedLabPage)
-    dstar("/examples", ExamplesPage)
     dstar("/collections", LiveCollectionsPage)
     dstar("/commands", CommandsPage)
     dstar("/search", ActiveSearchPage)
@@ -47,6 +46,9 @@ defmodule DstarDemoWeb.Router do
     # took the home page; the tour itself was /tour for a day.
     get "/explained/dx", RedirectController, :permanent, assigns: %{to: "/explained/inbox"}
     get "/tour", RedirectController, :permanent, assigns: %{to: "/"}
+
+    # "Examples / Reference" was a second index; the showcase lists every demo now.
+    get "/examples", RedirectController, :permanent, assigns: %{to: "/showcase"}
   end
 
   # Other scopes may use custom stacks.
