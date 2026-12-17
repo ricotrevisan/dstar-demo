@@ -67,17 +67,11 @@ defmodule DstarDemoWeb.DemoComponents do
       data-signals={@signals && Jason.encode!(@signals)}
       {@rest}
     >
-      <div class="mx-auto flex w-full max-w-[1400px] flex-col lg:flex-row">
+      <Layouts.site_header current="showcase" />
+      <div class="mx-auto flex w-full max-w-[1480px] flex-col lg:flex-row">
         <div class="border-b border-base-300 lg:w-60 lg:shrink-0 lg:border-b-0 lg:border-r">
-          <div class="lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:overflow-y-auto">
-            <a href={~p"/"} class="flex items-center gap-2.5 px-5 py-4">
-              <span class="grid size-7 shrink-0 place-items-center bg-primary text-primary-content">
-                <.icon name="hero-bolt-micro" class="size-4" />
-              </span>
-              <span class="text-sm font-semibold tracking-tight">Dstar Demo</span>
-            </a>
-
-            <details class="group border-t border-base-300 lg:hidden">
+          <div class="lg:sticky lg:top-14 lg:flex lg:h-[calc(100vh-3.5rem)] lg:flex-col lg:overflow-y-auto">
+            <details class="group lg:hidden">
               <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 text-sm text-base-content/70 [&::-webkit-details-marker]:hidden">
                 <span>Demos — {@active}</span>
                 <.icon
@@ -90,10 +84,6 @@ defmodule DstarDemoWeb.DemoComponents do
 
             <div class="hidden lg:block">
               <.demo_nav nav_groups={@nav_groups} active={@active} />
-            </div>
-
-            <div class="mt-auto flex justify-center border-t border-base-300 px-5 py-4">
-              <Layouts.theme_toggle />
             </div>
           </div>
         </div>

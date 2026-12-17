@@ -5,17 +5,8 @@ defmodule DstarDemoWeb.ExamplesPage do
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-base-100 text-base-content">
-      <div class="mx-auto w-full max-w-[1100px] px-5 py-10 sm:px-8">
-        <header class="flex flex-wrap items-center justify-between gap-3 border-b border-base-300 pb-5">
-          <a href={~p"/"} class="flex items-center gap-2.5 text-sm font-semibold tracking-tight">
-            <span class="grid size-7 place-items-center bg-primary text-primary-content">
-              <.icon name="hero-bolt-micro" class="size-4" />
-            </span>
-            Dstar Demo
-          </a>
-          <Layouts.theme_toggle />
-        </header>
-
+      <Layouts.site_header current="showcase" />
+      <div class="mx-auto w-full max-w-[1100px] px-5 pt-2 pb-10 sm:px-8">
         <nav class="mt-8 text-sm" aria-label="Breadcrumb">
           <a
             href={~p"/showcase"}

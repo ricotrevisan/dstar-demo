@@ -7,8 +7,8 @@ defmodule DstarDemoWeb.Explainers do
 
   @explainers [
     %{
-      path: "/",
-      title: "Simple and reactive Phoenix pages",
+      path: "/explained/inbox",
+      title: "An inbox, in LiveView and in Dstar",
       kicker: "An inbox grows up",
       summary:
         "Login, a layout badge, live tabs and a deploy, built with Phoenix LiveView 1.8 and with Dstar. What staying connected costs, and who pays it.",

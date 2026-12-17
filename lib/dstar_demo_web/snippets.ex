@@ -32,7 +32,7 @@ defmodule DstarDemoWeb.Snippets do
       note: nil
     },
     home: %{
-      source: "#{@pages}/home_page.ex",
+      source: "#{@pages}/explained_inbox_page.ex",
       wiring_language: "elixir",
       wiring: """
       def handle_event(conn, "read:" <> id, _signals) do

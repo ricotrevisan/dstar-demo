@@ -1,4 +1,4 @@
-defmodule DstarDemoWeb.HomePageTest do
+defmodule DstarDemoWeb.ExplainedInboxPageTest do
   # DstarDemo.Inbox is one shared, named process.
   use DstarDemoWeb.ConnCase, async: false
 
@@ -12,7 +12,7 @@ defmodule DstarDemoWeb.HomePageTest do
   test "GET / renders six scroll stages, the code and the live inbox", %{
     conn: conn
   } do
-    document = conn |> get(~p"/") |> html_response(200) |> LazyHTML.from_document()
+    document = conn |> get(~p"/explained/inbox") |> html_response(200) |> LazyHTML.from_document()
 
     for n <- 1..6 do
       step = LazyHTML.query(document, "#dx-stage-#{n} [data-on-intersect__half]")
@@ -32,7 +32,7 @@ defmodule DstarDemoWeb.HomePageTest do
 
   test "the LiveView lane is the Phoenix 1.8 version: one process, a hook, no nested LiveView",
        %{conn: conn} do
-    html = conn |> get(~p"/") |> html_response(200)
+    html = conn |> get(~p"/explained/inbox") |> html_response(200)
     document = LazyHTML.from_document(html)
 
     # Code is server-rendered text, so crawlers and no-JS readers get it.
@@ -50,7 +50,7 @@ defmodule DstarDemoWeb.HomePageTest do
 
   test "each stage's code is server-rendered twice: in the sticky code view and inline for phones",
        %{conn: conn} do
-    document = conn |> get(~p"/") |> html_response(200) |> LazyHTML.from_document()
+    document = conn |> get(~p"/explained/inbox") |> html_response(200) |> LazyHTML.from_document()
 
     for lane <- ~w(lv ds), n <- 1..6 do
       block = LazyHTML.query(document, "#dx-code-#{lane}-#{n}")
@@ -69,7 +69,7 @@ defmodule DstarDemoWeb.HomePageTest do
   end
 
   test "stage 5 is navigation: LiveView over the socket, Dstar a full GET", %{conn: conn} do
-    document = conn |> get(~p"/") |> html_response(200) |> LazyHTML.from_document()
+    document = conn |> get(~p"/explained/inbox") |> html_response(200) |> LazyHTML.from_document()
 
     assert document |> LazyHTML.query("#dx-code-lv-5") |> LazyHTML.text() =~
              "live \"/inbox/:id\", MessageLive"
@@ -82,7 +82,7 @@ defmodule DstarDemoWeb.HomePageTest do
   end
 
   test "the page says what LiveView's process buys, event order included", %{conn: conn} do
-    document = conn |> get(~p"/") |> html_response(200) |> LazyHTML.from_document()
+    document = conn |> get(~p"/explained/inbox") |> html_response(200) |> LazyHTML.from_document()
 
     for row <- ~w(navigation event-order state-between-events updates form-recovery cost) do
       assert document |> LazyHTML.query("#process-#{row}") |> Enum.count() == 1
@@ -93,7 +93,7 @@ defmodule DstarDemoWeb.HomePageTest do
   end
 
   test "the pull request toggle shows both diffs with their file counts", %{conn: conn} do
-    document = conn |> get(~p"/") |> html_response(200) |> LazyHTML.from_document()
+    document = conn |> get(~p"/explained/inbox") |> html_response(200) |> LazyHTML.from_document()
 
     for {lane, files} <- [{"lv", 3}, {"ds", 2}] do
       panel = LazyHTML.query(document, "#payoff-#{lane}")
@@ -121,7 +121,7 @@ defmodule DstarDemoWeb.HomePageTest do
   end
 
   test "the page ends with the install line, docs, source, the lab and an author", %{conn: conn} do
-    document = conn |> get(~p"/") |> html_response(200) |> LazyHTML.from_document()
+    document = conn |> get(~p"/explained/inbox") |> html_response(200) |> LazyHTML.from_document()
     ending = LazyHTML.query(document, "#try-dstar")
 
     assert LazyHTML.text(ending) =~ ~s({:dstar, "~> 1.0.0-rc.1"})
@@ -139,7 +139,7 @@ defmodule DstarDemoWeb.HomePageTest do
   end
 
   test "every internal link on the explainers resolves", %{conn: conn} do
-    for page <- [~p"/", ~p"/showcase", ~p"/explained", ~p"/explained/lab"] do
+    for page <- [~p"/", ~p"/explained/inbox", ~p"/showcase", ~p"/explained", ~p"/explained/lab"] do
       hrefs =
         conn
         |> get(page)
@@ -155,11 +155,11 @@ defmodule DstarDemoWeb.HomePageTest do
     end
   end
 
-  test "the story is the home page, says its claim first and links the showcase", %{conn: conn} do
-    document = conn |> get(~p"/") |> html_response(200) |> LazyHTML.from_document()
+  test "the story says its claim first and links the showcase", %{conn: conn} do
+    document = conn |> get(~p"/explained/inbox") |> html_response(200) |> LazyHTML.from_document()
 
     assert document |> LazyHTML.query("h1") |> LazyHTML.text() =~
-             "Simple and reactive Phoenix pages"
+             "An inbox, in LiveView and in Dstar"
 
     assert "/showcase" in (document |> LazyHTML.query("header a") |> LazyHTML.attribute("href"))
   end
@@ -172,12 +172,12 @@ defmodule DstarDemoWeb.HomePageTest do
       |> LazyHTML.from_document()
       |> LazyHTML.query("#explainer-link")
 
-    assert LazyHTML.attribute(link, "href") == ["/"]
+    assert LazyHTML.attribute(link, "href") == ["/explained/inbox"]
   end
 
-  test "the old /explained/dx URL moves permanently to /", %{conn: conn} do
-    conn = get(conn, "/explained/dx")
-    assert redirected_to(conn, 301) == "/"
+  test "the story's old addresses move permanently", %{conn: conn} do
+    assert conn |> get("/explained/dx") |> redirected_to(301) == "/explained/inbox"
+    assert build_conn() |> get("/tour") |> redirected_to(301) == "/"
   end
 
   test "marking a message read changes the server's inbox and patches sidebar and list", %{
@@ -219,6 +219,6 @@ defmodule DstarDemoWeb.HomePageTest do
 
     conn
     |> put_req_header("content-type", "application/json")
-    |> post("/_event/" <> event, Jason.encode!(%{csrf: csrf}))
+    |> post("/explained/inbox/_event/" <> event, Jason.encode!(%{csrf: csrf}))
   end
 end

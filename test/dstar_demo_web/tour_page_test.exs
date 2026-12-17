@@ -11,8 +11,8 @@ defmodule DstarDemoWeb.TourPageTest do
     :ok
   end
 
-  test "GET /tour renders four pressable sentences, the inbox and its handlers", %{conn: conn} do
-    document = conn |> get(~p"/tour") |> html_response(200) |> LazyHTML.from_document()
+  test "GET / renders four pressable sentences, the inbox and its handlers", %{conn: conn} do
+    document = conn |> get(~p"/") |> html_response(200) |> LazyHTML.from_document()
 
     for {n, event} <- [{1, "click"}, {2, "html"}, {3, "land"}] do
       word = LazyHTML.query(document, "#s#{n} h2 button#s#{n}-word")
@@ -34,7 +34,7 @@ defmodule DstarDemoWeb.TourPageTest do
 
     # The server pane shows this page's own inbox handlers, read from its source.
     code = document |> LazyHTML.query(".xr-code") |> LazyHTML.text()
-    assert code =~ ~s|dstar "/tour", TourPage|
+    assert code =~ ~s|dstar "/", TourPage|
     assert code =~ ~s|def handle_connect(conn, %{"stream" => "inbox"}) do|
     assert code =~ "defp patch_inbox(conn) do"
     refute code =~ "hangup"
@@ -49,7 +49,7 @@ defmodule DstarDemoWeb.TourPageTest do
     Inbox.mark_all_read()
     assert Inbox.unread_count() == 0
 
-    conn |> get(~p"/tour") |> html_response(200)
+    conn |> get(~p"/") |> html_response(200)
     assert Inbox.unread_count() > 0
   end
 
@@ -95,6 +95,6 @@ defmodule DstarDemoWeb.TourPageTest do
 
     conn
     |> put_req_header("content-type", "application/json")
-    |> post("/tour/_event/" <> name, Jason.encode!(Map.put(signals, :csrf, csrf)))
+    |> post("/_event/" <> name, Jason.encode!(Map.put(signals, :csrf, csrf)))
   end
 end

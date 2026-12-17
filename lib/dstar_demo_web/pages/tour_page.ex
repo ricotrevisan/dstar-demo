@@ -1,7 +1,7 @@
 defmodule DstarDemoWeb.TourPage do
   @moduledoc """
-  `/tour`: Dstar in four sentences, then a working inbox that shows its own
-  wire, then the install line.
+  `/`, the landing page: Dstar in four sentences, then a working inbox that
+  shows its own wire, then the install line.
 
   Each sentence has one highlighted word, and that word is a real control:
   pressing it makes the sentence true in front of you, with the receipt and
@@ -133,17 +133,19 @@ defmodule DstarDemoWeb.TourPage do
 
   @impl Dstar.Page
   def mount(conn, params) do
-    # The inbox is shared with the home page and with every visitor, so it
+    # The inbox is shared with /explained/inbox and every visitor, so it
     # can arrive all read. An inbox with nothing unread doesn't look like
     # one, so reseed it (two unread, two read) in that case.
     if Inbox.unread_count() == 0, do: Inbox.reset()
 
     assign(conn,
-      page_title: "Dstar in four sentences",
+      page_title: "Dstar: simple and reactive Phoenix pages",
       meta: %{
         description:
-          "Dstar in four sentences, each one a control you can press: a click is a request, the answer is HTML, it lands by id, and live is one attribute. Then an inbox that shows its own wire.",
-        path: ~p"/tour"
+          "Dstar renders Phoenix pages over Datastar. Four sentences you can press: a click is a request, the answer is HTML, it lands by id, and live is one attribute. Then an inbox that shows its own wire.",
+        path: ~p"/",
+        image: "/images/og/home.png",
+        image_alt: "Dstar: simple and reactive Phoenix pages"
       },
       # "Open a second tab" links here with ?live=1, so the new tab is already
       # live when it arrives and shows up in the first tab at once.
@@ -491,9 +493,13 @@ defmodule DstarDemoWeb.TourPage do
       </nav>
 
       <main>
-        <h1 class="st-title">
-          Dstar in four sentences <span>Press the highlighted word in each one.</span>
-        </h1>
+        <div class="st-intro">
+          <h1>Simple and reactive Phoenix pages.</h1>
+          <p>
+            Dstar renders Phoenix pages over <a href="https://data-star.dev">Datastar</a>. Here it is in four sentences:
+            press the orange word in each one.
+          </p>
+        </div>
 
         <%!-- ── 1 ──────────────────────────────────────────────────── --%>
         <section id="s1" class="st-scene st-scene-first" data-on-intersect__half="$_at = 1">
@@ -653,7 +659,7 @@ defmodule DstarDemoWeb.TourPage do
               <ul class="st-links">
                 <li><a href="https://hexdocs.pm/dstar/readme.html#quick-start">Quick start</a></li>
                 <li><a href="https://hexdocs.pm/dstar">Documentation</a></li>
-                <li><a href={~p"/"}>How it differs from LiveView</a></li>
+                <li><a href={~p"/explained/inbox"}>Dstar next to LiveView</a></li>
                 <li><a href={~p"/showcase"}>More examples</a></li>
               </ul>
             </div>
@@ -851,6 +857,11 @@ defmodule DstarDemoWeb.TourPage do
         This is <code>Phoenix.Presence</code>
         and <code>Phoenix.PubSub</code>, the same two a LiveView uses. The stream is one POST that
         stays open, so it came through your router and plugs like every other request.
+      </p>
+      <p class="st-note">
+        <a href={~p"/explained/inbox"} class="st-more">
+          Where that differs from LiveView, arrow by arrow →
+        </a>
       </p>
     </div>
     """

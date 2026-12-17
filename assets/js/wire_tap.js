@@ -1,4 +1,4 @@
-// The wire tap behind the inbox X-ray on /tour (DstarDemoWeb.TourInbox). It
+// The wire tap behind the inbox X-ray on / (DstarDemoWeb.TourInbox). It
 // wraps window.fetch, lets every request through untouched, and reads a clone
 // of the responses that belong to the inbox: the events named in #xr-log's
 // data-events, and the stream named in its data-stream. So the log on the
@@ -20,7 +20,8 @@ function classify(url) {
   const log = logEl()
   const base = basePath()
 
-  if (url.pathname === base) {
+  // At the root, base is "" and the page itself is "/".
+  if (url.pathname.replace(/\/+$/, "") === base) {
     return url.searchParams.get("stream") === log.dataset.stream ? {isStream: true} : null
   }
 

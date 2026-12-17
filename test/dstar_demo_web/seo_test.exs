@@ -2,7 +2,7 @@ defmodule DstarDemoWeb.SeoTest do
   use DstarDemoWeb.ConnCase, async: true
 
   @articles [
-    {"/", "/images/og/home.png"},
+    {"/explained/inbox", "/images/og/home.png"},
     {"/explained/lab", "/images/og/explained-lab.png"}
   ]
 
@@ -36,6 +36,17 @@ defmodule DstarDemoWeb.SeoTest do
       end
     end
 
+    test "the landing page has its own description, canonical and card", %{conn: conn} do
+      head = conn |> get(~p"/") |> html_response(200) |> LazyHTML.from_document()
+      base = DstarDemoWeb.Endpoint.url()
+
+      assert [description] = meta(head, "meta[name='description']")
+      assert description =~ "Datastar"
+      assert meta(head, "meta[property='og:url']") == [base <> "/"]
+      assert meta(head, "meta[property='og:type']") == ["website"]
+      assert meta(head, "meta[property='og:image']") == [base <> "/images/og/home.png"]
+    end
+
     test "a page without its own meta still gets a description, canonical and default card", %{
       conn: conn
     } do
@@ -50,7 +61,14 @@ defmodule DstarDemoWeb.SeoTest do
   end
 
   describe "the flash group" do
-    for path <- ["/", "/tour", "/showcase", "/examples", "/explained", "/explained/lab"] do
+    for path <- [
+          "/",
+          "/explained/inbox",
+          "/showcase",
+          "/examples",
+          "/explained",
+          "/explained/lab"
+        ] do
       @path path
 
       test "comes after the H1 on #{path}", %{conn: conn} do

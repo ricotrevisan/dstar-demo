@@ -73,6 +73,51 @@ defmodule DstarDemoWeb.Layouts do
   end
 
   @doc """
+  The bar at the top of every page: the mark, the site's sections, the docs,
+  and the theme toggle. `current` underlines the section the page is in.
+  The `:middle` slot fills the space between the mark and the links.
+  """
+  attr :current, :string, default: nil, values: [nil, "explained", "showcase"]
+  slot :middle
+
+  def site_header(assigns) do
+    ~H"""
+    <header
+      id="site-header"
+      class="site-header sticky top-0 z-30 border-b border-base-300 bg-base-100"
+    >
+      <div class="mx-auto flex h-14 w-full max-w-[1480px] items-center justify-between gap-3 px-4 sm:px-6">
+        <a href={~p"/"} class="site-brand" aria-label="Dstar, home">
+          <img src={~p"/images/favicon.svg"} alt="" width="26" height="26" /> Dstar
+        </a>
+        <div class="min-w-0 flex-1">{render_slot(@middle)}</div>
+        <nav class="flex shrink-0 items-center gap-0.5 sm:gap-1.5" aria-label="Site">
+          <a
+            href={~p"/explained"}
+            class="site-navlink"
+            aria-current={@current == "explained" && "page"}
+          >
+            Explained
+          </a>
+          <a
+            href={~p"/showcase"}
+            class="site-navlink"
+            aria-current={@current == "showcase" && "page"}
+          >
+            Showcase
+          </a>
+          <a href="https://hexdocs.pm/dstar" class="site-navlink max-md:hidden">Docs</a>
+          <a href="https://github.com/ricotrevisan/dstar" class="site-navlink max-md:hidden">
+            GitHub
+          </a>
+          <div class="ml-1 max-sm:hidden"><.theme_toggle /></div>
+        </nav>
+      </div>
+    </header>
+    """
+  end
+
+  @doc """
   Shows the flash group with standard titles and content.
 
   ## Examples

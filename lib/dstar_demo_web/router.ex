@@ -20,10 +20,10 @@ defmodule DstarDemoWeb.Router do
   scope "/", DstarDemoWeb do
     pipe_through :browser
 
-    dstar("/", HomePage)
-    dstar("/tour", TourPage)
+    dstar("/", TourPage)
     dstar("/showcase", ShowcasePage)
     dstar("/explained", ExplainedIndexPage)
+    dstar("/explained/inbox", ExplainedInboxPage)
     dstar("/explained/lab", ExplainedLabPage)
     dstar("/examples", ExamplesPage)
     dstar("/collections", LiveCollectionsPage)
@@ -43,8 +43,10 @@ defmodule DstarDemoWeb.Router do
   scope "/", DstarDemoWeb do
     get "/sitemap.xml", SitemapController, :index
 
-    # The inbox story was /explained/dx before it became the home page.
-    get "/explained/dx", RedirectController, :permanent, assigns: %{to: "/"}
+    # The inbox story was /explained/dx, then the home page, until the tour
+    # took the home page; the tour itself was /tour for a day.
+    get "/explained/dx", RedirectController, :permanent, assigns: %{to: "/explained/inbox"}
+    get "/tour", RedirectController, :permanent, assigns: %{to: "/"}
   end
 
   # Other scopes may use custom stacks.
