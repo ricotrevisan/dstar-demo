@@ -23,6 +23,8 @@ defmodule DstarDemoWeb.StreamingDashboardPage do
 
   # One line of guidance at a time; @guide_on moves it on as rows cross the
   # wire (see XrayComponents.guide/1). Running the job again goes back a step.
+  # A stream also closes when a second press replaces it, so the last step
+  # waits for the job to say it is complete.
   @guide [
     "Press “Run the job”, then watch the middle column.",
     "One request went up and it is still open. Every orange arrow since is the server speaking first.",
@@ -32,7 +34,7 @@ defmodule DstarDemoWeb.StreamingDashboardPage do
               [
                 "evt.detail.kind == 'request' && $_step == 2 && ($_step = 1)",
                 "evt.detail.kind == 'frame' && evt.detail.pushed && $_step == 0 && ($_step = 1)",
-                "evt.detail.kind == 'close' && evt.detail.stream && ($_step = 2)"
+                "evt.detail.kind == 'close' && evt.detail.stream && $streamStatus == 'complete' && ($_step = 2)"
               ],
               "; "
             )
