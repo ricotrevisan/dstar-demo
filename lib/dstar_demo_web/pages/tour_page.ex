@@ -655,7 +655,7 @@ defmodule DstarDemoWeb.TourPage do
                 A Dstar page is one module and one router line, next to the Phoenix you already
                 have.
               </p>
-              <p class="st-install"><code>{~s|{:dstar, "~> 1.0.0-rc.1"}|}</code></p>
+              <p class="st-install"><code>{~s|{:dstar, "~> 1.0.0-rc.2"}|}</code></p>
               <ul class="st-links">
                 <li><a href="https://hexdocs.pm/dstar/readme.html#quick-start">Quick start</a></li>
                 <li><a href="https://hexdocs.pm/dstar">Documentation</a></li>

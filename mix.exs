@@ -61,7 +61,7 @@ defmodule DstarDemo.MixProject do
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.3"},
       {:bandit, "~> 1.5"},
-      {:dstar, "~> 1.0.0-rc.1"},
+      {:dstar, "~> 1.0.0-rc.2"},
       {:ecto_sql, "~> 3.13"},
       {:postgrex, "~> 0.22"},
       {:makeup, "~> 1.2"},

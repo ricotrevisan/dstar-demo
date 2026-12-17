@@ -24,7 +24,7 @@ defmodule ExplainerBench.MixProject do
       {:phoenix_live_view, "1.1.33"},
       {:bandit, "1.12.4"},
       {:jason, "~> 1.2"},
-      {:dstar, "~> 1.0.0-rc.1"},
+      {:dstar, "~> 1.0.0-rc.2"},
       # Load generator only.
       {:mint, "~> 1.6"},
       {:mint_web_socket, "~> 1.0"}
