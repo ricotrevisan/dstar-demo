@@ -6,9 +6,9 @@ defmodule DstarDemoWeb.SignalsPage do
     assign(conn,
       scope: "release",
       filter: "open",
-      ephemeral: "client-note",
+      draft: "client-note",
       server_tick: 0,
-      audit_trail: "mounted",
+      audit_trail: "No request yet",
       last_read: %{}
     )
   end
@@ -21,21 +21,19 @@ defmodule DstarDemoWeb.SignalsPage do
     <.demo_shell
       active="Signals"
       title="Signal-native UI"
-      summary="Edit reactive client state with no request, then choose when the server should read it, reconcile it, patch owned values, or remove a signal."
+      summary="Clear a draft without breaking its input, then remove a separate copy and check what the browser sends next."
       signals={
         %{
           scope: @scope,
           filter: @filter,
-          ephemeral: @ephemeral,
-          server_tick: @server_tick,
-          audit_trail: @audit_trail,
-          last_read: @last_read
+          draft: @draft,
+          server_tick: @server_tick
         }
       }
     >
       <:demo>
         <section class="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
-          <div class="border border-base-300 bg-base-200 p-5">
+          <div class="min-w-0 border border-base-300 bg-base-200 p-5">
             <div class="grid gap-4 md:grid-cols-3">
               <label class="block">
                 <span class="mb-2 block text-sm font-medium text-base-content/80">Scope</span>
@@ -56,11 +54,11 @@ defmodule DstarDemoWeb.SignalsPage do
                 />
               </label>
               <label class="block">
-                <span class="mb-2 block text-sm font-medium text-base-content/80">Ephemeral</span>
+                <span class="mb-2 block text-sm font-medium text-base-content/80">Draft</span>
                 <input
-                  id="signals-ephemeral"
-                  data-bind:ephemeral
-                  value={@ephemeral}
+                  id="signals-draft"
+                  data-bind:draft
+                  value={@draft}
                   class="w-full rounded-md border border-base-300 bg-base-100 px-3 py-2.5 text-base-content transition focus:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 />
               </label>
@@ -74,7 +72,7 @@ defmodule DstarDemoWeb.SignalsPage do
                 <div>
                   <p class="text-sm font-semibold text-base-content">Instant local projection</p>
                   <p class="mt-1 text-xs text-base-content/60">
-                    These bindings update in the browser. No HTTP request has happened yet.
+                    Typing updates this preview without sending a request.
                   </p>
                 </div>
                 <.pill label="client only" tone="good" />
@@ -87,13 +85,13 @@ defmodule DstarDemoWeb.SignalsPage do
               </p>
               <p
                 class="mt-2 text-sm text-base-content/70"
-                data-show="$ephemeral"
-                data-text="'Draft: ' + $ephemeral"
+                data-show="$draft"
+                data-text="'Draft: ' + $draft"
               >
-                Draft: {@ephemeral}
+                Draft: {@draft}
               </p>
-              <p class="mt-2 text-sm text-base-content/50" data-show="!$ephemeral">
-                The ephemeral signal is absent. Patch or reload to restore client state.
+              <p class="mt-2 text-sm text-base-content/70" data-show="!$draft">
+                Draft is empty. Type to start again.
               </p>
             </div>
 
@@ -107,22 +105,25 @@ defmodule DstarDemoWeb.SignalsPage do
               />
               <.action_button
                 id="signals-patch"
-                label="Patch signals"
+                label="Copy draft"
                 icon="hero-arrow-up-tray-micro"
                 click={event("patch")}
               />
               <.action_button
+                id="signals-clear"
+                label="Clear draft"
+                icon="hero-x-mark-micro"
+                click={event("clear")}
+              />
+              <.action_button
                 id="signals-remove"
-                label="Remove"
+                label="Remove copy"
                 icon="hero-trash-micro"
                 click={event("remove")}
               />
             </div>
 
             <.inspector
-              scope={@scope}
-              filter={@filter}
-              ephemeral={@ephemeral}
               server_tick={@server_tick}
               audit_trail={@audit_trail}
               last_read={@last_read}
@@ -131,17 +132,22 @@ defmodule DstarDemoWeb.SignalsPage do
 
           <aside class="border border-base-300 bg-base-100 p-4">
             <p class="font-mono text-xs tracking-wide text-base-content/65 uppercase">
-              Current flow
+              Try it
             </p>
             <ol class="mt-4 space-y-2 text-sm text-base-content/80">
               <li class="bg-base-200 px-3 py-2">
-                1. Client sends scope, filter, and ephemeral.
+                1. Edit the draft. Click Copy draft to store a separate signal called <code>ephemeral</code>.
               </li>
               <li class="bg-base-200 px-3 py-2">
-                2. Dstar.Page.Plug reads the signals and starts SSE.
+                2. Clear draft, then click Read. The request shows <code>draft: ""</code>
+                and keeps the copy.
               </li>
-              <li class="bg-base-200 px-3 py-2">3. Server patches or removes signals.</li>
-              <li class="bg-base-200 px-3 py-2">4. The inspector HTML is patched.</li>
+              <li class="bg-base-200 px-3 py-2">
+                3. Remove copy, then click Read again. The request no longer includes <code>ephemeral</code>.
+              </li>
+              <li class="bg-base-200 px-3 py-2">
+                4. Type a new draft. Copy it and click Read to see both values again.
+              </li>
             </ol>
           </aside>
         </section>
@@ -151,18 +157,15 @@ defmodule DstarDemoWeb.SignalsPage do
         <.key_points items={[
           "Bindings and expressions react locally before any request reaches Phoenix.",
           "handle_event/3 receives the request signals already read.",
-          "patch_signals/3 updates server-owned signals.",
-          "remove_signals/3 clears selected client state.",
-          "The inspector itself is patched after each command."
+          "patch_signals/2 can clear a bound field with an empty string.",
+          "Patching a signal with nil removes its key from future requests."
         ]} />
 
         <.prose>
-          Signals are client state. Datastar posts the current set with every event, so
-          <code class="font-mono text-sm">handle_event/3</code>
-          receives them already read; <code class="font-mono text-sm">patch_signals/2</code>
-          writes server-owned values back and <code class="font-mono text-sm">remove_signals/2</code>
-          deletes client ones. The inspector prints the raw map it was handed, minus the CSRF and
-          tab keys.
+          In Datastar 1.0.1, removing a signal can leave its input and preview showing stale
+          values, even after you type again. Clear the bound <code>draft</code> with an empty
+          string instead. Patch <code>ephemeral</code> with <code>nil</code> to remove the copy
+          that no element reads directly. Click Read after either change to inspect the next request.
         </.prose>
 
         <div class="mt-6">
@@ -200,36 +203,38 @@ defmodule DstarDemoWeb.SignalsPage do
 
   @impl Dstar.Page
   def handle_event(conn, "read", signals) do
-    state =
-      client_state(signals, tick: current_tick(signals), audit: "signals from handle_event/3")
-
-    conn
-    |> patch_signals(state)
-    |> patch(&inspector/1, state)
+    show_request(conn, signals, "Read only", current_tick(signals))
   end
 
   def handle_event(conn, "patch", signals) do
     tick = next_tick(signals)
-    state = client_state(signals, tick: tick, audit: "patch_signals tick #{tick}")
+    copy = signals["draft"] || ""
 
     conn
-    |> patch_signals(state)
-    |> patch(&inspector/1, state)
+    |> patch_signals(%{ephemeral: copy, server_tick: tick})
+    |> show_request(signals, "Copied draft to ephemeral", tick)
+  end
+
+  def handle_event(conn, "clear", signals) do
+    conn
+    |> patch_signals(%{draft: ""})
+    |> show_request(signals, "Cleared draft", current_tick(signals))
   end
 
   def handle_event(conn, "remove", signals) do
-    state = client_state(signals, tick: current_tick(signals), audit: "remove_signals ephemeral")
-    state = %{state | ephemeral: nil}
-
     conn
-    |> patch_signals(state)
-    |> remove_signals("ephemeral")
-    |> patch(&inspector/1, state)
+    |> patch_signals(%{ephemeral: nil})
+    |> show_request(signals, "Removed ephemeral", current_tick(signals))
   end
 
-  attr :scope, :string, required: true
-  attr :filter, :string, required: true
-  attr :ephemeral, :any, required: true
+  defp show_request(conn, signals, action, tick) do
+    patch(conn, &inspector/1, %{
+      last_read: Map.drop(signals, ["csrf", "_csrf_token", "tabId", "last_read"]),
+      audit_trail: action,
+      server_tick: tick
+    })
+  end
+
   attr :server_tick, :integer, required: true
   attr :audit_trail, :string, required: true
   attr :last_read, :map, required: true
@@ -239,47 +244,18 @@ defmodule DstarDemoWeb.SignalsPage do
     <div id="signals-inspector" class="mt-5 border border-base-300 bg-base-100 p-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p class="text-sm font-semibold text-base-content">Signal snapshot</p>
-          <p class="mt-1 font-mono text-xs text-base-content/65">{@audit_trail}</p>
+          <p class="text-sm font-semibold text-base-content">Last request</p>
+          <p class="mt-1 text-xs text-base-content/70">{@audit_trail}</p>
         </div>
         <.pill label={"tick #{@server_tick}"} tone="info" />
       </div>
 
-      <dl class="mt-4 grid gap-2 md:grid-cols-2">
-        <.signal_row label="scope" value={@scope} />
-        <.signal_row label="filter" value={@filter} />
-        <.signal_row label="ephemeral" value={inspect(@ephemeral)} />
-        <.signal_row label="server_tick" value={to_string(@server_tick)} />
-      </dl>
-
+      <p class="mt-2 text-sm text-base-content/70">
+        This is what the browser sent. Click Read after a change to check the next request.
+      </p>
       <pre class="mt-4 overflow-x-auto border border-base-300 bg-base-200 p-3 font-mono text-xs leading-5 text-base-content"><code>{Jason.encode!(@last_read, pretty: true)}</code></pre>
     </div>
     """
-  end
-
-  attr :label, :string, required: true
-  attr :value, :string, required: true
-
-  def signal_row(assigns) do
-    ~H"""
-    <div class="border border-base-300 bg-base-200 px-3 py-2">
-      <dt class="font-mono text-xs text-base-content/65">{@label}</dt>
-      <dd class="mt-1 break-words text-sm font-semibold text-base-content">{@value}</dd>
-    </div>
-    """
-  end
-
-  defp client_state(signals, tick: tick, audit: audit) do
-    %{
-      scope: signals["scope"] || "release",
-      filter: signals["filter"] || "open",
-      ephemeral: Map.get(signals, "ephemeral", "client-note"),
-      server_tick: tick,
-      audit_trail: audit,
-      # Drop last_read too: it round-trips as a signal, so leaving the
-      # previous snapshot inside the new one nests it a level per event.
-      last_read: Map.drop(signals, ["csrf", "_csrf_token", "tabId", "last_read"])
-    }
   end
 
   defp next_tick(signals) do
