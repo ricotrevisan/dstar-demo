@@ -8,7 +8,7 @@ It's built so anyone can rerun it and get comparable numbers.
 
 ## Run it
 
-Requirements: Elixir ≥ 1.15 with Erlang/OTP ≥ 26, `curl`, and Linux or macOS.
+Requirements: Elixir ≥ 1.16 with Erlang/OTP ≥ 26, `curl`, and Linux or macOS.
 
 ```bash
 cd bench
@@ -159,6 +159,6 @@ bench/
 ```
 
 The benchmark pins Phoenix 1.8.11, LiveView 1.1.33 and Bandit 1.12.4,
-and uses released Dstar `~> 0.3.2` (resolved in `mix.lock`). Historical
+and uses released Dstar `~> 0.4.1` (resolved in `mix.lock`). Historical
 results retain the versions recorded in their JSON; rerunning uses the
 current benchmark lockfile, not necessarily the demo's Phoenix stack.

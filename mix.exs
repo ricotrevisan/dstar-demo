@@ -5,7 +5,7 @@ defmodule DstarDemo.MixProject do
     [
       app: :dstar_demo,
       version: "0.1.0",
-      elixir: "~> 1.15",
+      elixir: "~> 1.16",
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
@@ -61,7 +61,7 @@ defmodule DstarDemo.MixProject do
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.3"},
       {:bandit, "~> 1.5"},
-      {:dstar, "~> 0.3.2"},
+      {:dstar, "~> 0.4.1"},
       {:ecto_sql, "~> 3.13"},
       {:postgrex, "~> 0.22"},
       {:makeup, "~> 1.2"},

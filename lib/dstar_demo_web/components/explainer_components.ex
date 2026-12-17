@@ -298,7 +298,7 @@ defmodule DstarDemoWeb.ExplainerComponents do
         </.para>
       </div>
       <div class="mt-5">
-        <.code_block label="mix.exs" code={~s|{:dstar, "~> 0.3.0"}|} />
+        <.code_block label="mix.exs" code={~s|{:dstar, "~> 0.4.1"}|} />
       </div>
       <ul class="mt-6 grid gap-px border border-base-300 bg-base-300 sm:grid-cols-2">
         <li :for={{href, title, body} <- @links} class="bg-base-100">

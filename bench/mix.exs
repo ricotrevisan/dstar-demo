@@ -7,7 +7,7 @@ defmodule ExplainerBench.MixProject do
     [
       app: :explainer_bench,
       version: "0.1.0",
-      elixir: "~> 1.15",
+      elixir: "~> 1.16",
       start_permanent: false,
       deps: deps()
     ]
@@ -24,7 +24,7 @@ defmodule ExplainerBench.MixProject do
       {:phoenix_live_view, "1.1.33"},
       {:bandit, "1.12.4"},
       {:jason, "~> 1.2"},
-      {:dstar, "~> 0.3.2"},
+      {:dstar, "~> 0.4.1"},
       # Load generator only.
       {:mint, "~> 1.6"},
       {:mint_web_socket, "~> 1.0"}
