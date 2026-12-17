@@ -159,6 +159,6 @@ bench/
 ```
 
 The benchmark pins Phoenix 1.8.11, LiveView 1.1.33 and Bandit 1.12.4,
-and uses released Dstar `~> 0.4.1` (resolved in `mix.lock`). Historical
+and uses the Dstar release candidate `~> 1.0.0-rc.1` (resolved in `mix.lock`). Historical
 results retain the versions recorded in their JSON; rerunning uses the
 current benchmark lockfile, not necessarily the demo's Phoenix stack.
