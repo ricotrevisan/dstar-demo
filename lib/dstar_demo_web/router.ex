@@ -21,6 +21,7 @@ defmodule DstarDemoWeb.Router do
     pipe_through :browser
 
     dstar("/", HomePage)
+    dstar("/tour", TourPage)
     dstar("/showcase", ShowcasePage)
     dstar("/explained", ExplainedIndexPage)
     dstar("/explained/lab", ExplainedLabPage)

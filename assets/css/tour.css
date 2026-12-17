@@ -1,0 +1,1322 @@
+/* The /tour page. Everything is scoped under .tour, so no other page is
+   affected.
+
+   The two faces are self-hosted from priv/static/fonts (both OFL): Hubot
+   Sans, a variable grotesque with a width axis and a slab-serifed capital I,
+   and Monaspace Neon for code and wire data. Colour comes from the site's
+   existing theme tokens. */
+
+@font-face {
+  font-family: "Hubot Sans";
+  src: url("/fonts/hubot-sans-latin-wdth-normal.woff2") format("woff2");
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Monaspace Neon";
+  src: url("/fonts/monaspace-neon-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Monaspace Neon";
+  src: url("/fonts/monaspace-neon-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+.tour {
+  --p-sans: "Hubot Sans", ui-sans-serif, system-ui, sans-serif;
+  --p-mono: "Monaspace Neon", ui-monospace, "SF Mono", Menlo, monospace;
+  --p-ink: var(--color-base-content);
+  --p-dim: color-mix(in oklab, var(--color-base-content) 66%, transparent);
+  --p-line: var(--color-base-300);
+  --p-hot: var(--color-primary);
+  --p-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Named here because the build drops color-mix() inside @keyframes back to
+     its solid fallback. */
+  --p-hot-12: color-mix(in oklab, var(--color-primary) 12%, transparent);
+  --p-hot-30: color-mix(in oklab, var(--color-primary) 30%, transparent);
+
+  font-family: var(--p-sans);
+  /* Hubot sets tight at its default width; text reads better a little wider.
+     The display lines narrow it instead. */
+  font-stretch: 106%;
+  -webkit-font-smoothing: antialiased;
+  scrollbar-color: color-mix(in oklab, var(--color-base-content) 28%, transparent) transparent;
+  scrollbar-width: thin;
+  caret-color: var(--p-hot);
+}
+.tour :where(code, pre, kbd, samp) {
+  font-family: var(--p-mono);
+}
+.tour ::selection {
+  background: var(--p-hot);
+  color: var(--color-primary-content);
+}
+.tour :where(a, button, summary):focus-visible {
+  outline: 2px solid var(--p-ink);
+  outline-offset: 2px;
+}
+
+.tour-navlink {
+  padding: 0.4rem 0.6rem;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--p-dim);
+  transition: color 150ms;
+}
+.tour-navlink:hover {
+  color: var(--p-ink);
+}
+
+.tour-code {
+  margin: 0;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.7;
+  tab-size: 2;
+}
+
+/* ── Code ────────────────────────────────────────────────────────────────
+   Code sits on a dark surface in both themes, so it reads as code at a
+   glance and one syntax palette serves everywhere. Three hues and a grey:
+   orange for keywords and tags, sand for strings and numbers, teal for
+   modules, atoms and attributes. Each clears 6:1 on the surface. */
+.tour-codebox,
+.xr-code {
+  --code-bg: #151515;
+  --code-line: #2e2e2e;
+  --code-ink: #e8e8e8;
+  /* The site's highlighter rules and the opacity utilities read this token. */
+  --color-base-content: var(--code-ink);
+  background: var(--code-bg);
+  color: var(--code-ink);
+}
+.tour .hl code {
+  color: var(--code-ink);
+}
+.tour .hl .k,
+.tour .hl .kd,
+.tour .hl .kn,
+.tour .hl .nt {
+  color: #ff9a62;
+  font-weight: 500;
+}
+.tour .hl .nf {
+  color: #fff;
+  font-weight: 600;
+}
+.tour .hl .nc {
+  color: #86d5c6;
+  font-weight: 400;
+}
+.tour .hl .ss,
+.tour .hl .na {
+  color: #86d5c6;
+}
+.tour .hl .s,
+.tour .hl .s1,
+.tour .hl .s2,
+.tour .hl .sx,
+.tour .hl .mi,
+.tour .hl .mf {
+  color: #ecd08a;
+}
+.tour .hl .c,
+.tour .hl .c1,
+.tour .hl .cm {
+  color: #9b9b9b;
+  font-style: italic;
+}
+.tour .hl .o,
+.tour .hl .p {
+  color: #b9b9b9;
+}
+
+.tour-codebox {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--code-line);
+}
+.tour-codebox figcaption {
+  display: flex;
+  min-height: 2.4rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0 0.5rem 0 1rem;
+  border-bottom: 1px solid var(--code-line);
+}
+.tour-codebox-file {
+  font-family: var(--p-mono);
+  font-size: 12px;
+  color: #a9a9a9;
+}
+.tour-codebox-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid #4a4a4a;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 150ms;
+}
+.tour-codebox-action:hover {
+  border-color: var(--code-ink);
+}
+.tour .tour-codebox :where(a, button, input):focus-visible {
+  outline-color: #fff;
+}
+.tour-codebox-body {
+  display: grid;
+  gap: 0.9rem;
+  padding: 0.95rem 1rem 1.05rem;
+  overflow-x: auto;
+}
+.tour-codebox-body .tour-code {
+  width: max-content;
+  min-width: 100%;
+  overflow: visible;
+}
+.tour-codebox-note {
+  padding: 0.7rem 1rem 0.8rem;
+  border-top: 1px solid var(--code-line);
+  font-size: 13px;
+  line-height: 1.5;
+  color: #b9b9b9;
+}
+
+/* ══ The inbox X-ray ═════════════════════════════════════════════════════ */
+
+.xr-title {
+  font-size: clamp(2rem, 3.7vw, 3.25rem);
+  font-weight: 760;
+  font-stretch: 86%;
+  line-height: 1.02;
+  letter-spacing: -0.028em;
+}
+
+.xr-guide {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.7rem 1.25rem;
+  background: var(--p-ink);
+  color: var(--color-base-100);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.xr-guide-pips {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+}
+.xr-guide-pips i {
+  width: 7px;
+  height: 7px;
+  background: color-mix(in oklab, var(--color-base-100) 32%, transparent);
+  transition: background-color 300ms;
+}
+.xr-guide-pips i.is-on {
+  background: var(--p-hot);
+}
+
+.xr-panes {
+  display: grid;
+  border: 1px solid var(--p-line);
+  border-top: 0;
+}
+.xr-pane {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+.xr-pane + .xr-pane {
+  border-top: 1px solid var(--p-line);
+}
+@media (min-width: 1024px) {
+  /* The panes are one fixed stage; each scrolls inside itself. */
+  .xr-panes {
+    height: clamp(28rem, calc(100svh - 21.5rem), 40rem);
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 0.84fr) minmax(0, 1.26fr);
+  }
+  .xr-pane {
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .xr-pane + .xr-pane {
+    border-top: 0;
+    border-left: 1px solid var(--p-line);
+  }
+  .xr-pane-wire {
+    overflow: hidden;
+  }
+}
+/* Stacked, the wire would sit a screen below the buttons that feed it. So it
+   docks to the bottom of the window, like a console, until you scroll to it. */
+@media (max-width: 1023px) {
+  .xr-pane-wire {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    border-top: 1px solid var(--p-ink) !important;
+    background: var(--color-base-100);
+  }
+  .xr-pane-wire .xr-log {
+    flex: none;
+    height: 8.75rem;
+    min-height: 0;
+  }
+  .xr-pane-wire .xr-log-foot {
+    display: none;
+  }
+}
+
+.xr-pane-head {
+  display: flex;
+  min-height: 3.1rem;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.7rem 1.25rem;
+  border-bottom: 1px solid var(--p-line);
+  background: var(--color-base-100);
+}
+@media (min-width: 1024px) {
+  /* A pane scrolls inside itself; its heading stays put. */
+  .xr-pane-head {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+  }
+}
+.xr-pane-head h3 {
+  font-size: 15px;
+  font-weight: 650;
+}
+.xr-pane-head p {
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--p-dim);
+}
+#xr-live-label {
+  white-space: nowrap;
+}
+
+/* ── The app in the browser pane ─────────────────────────────────────── */
+
+.xr-btn {
+  min-height: 2.25rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--p-line);
+  background: var(--color-base-100);
+  font-size: 13px;
+  font-weight: 560;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 150ms,
+    transform 150ms var(--p-ease);
+}
+.xr-btn:hover {
+  border-color: var(--p-ink);
+}
+.xr-btn:active {
+  transform: translateY(1px);
+}
+/* The control the guide is talking about asks for the click. */
+.xr-btn,
+.xr-switch {
+  position: relative;
+}
+.is-beckon::after {
+  position: absolute;
+  inset: -1px;
+  border: 2px solid var(--p-hot);
+  content: "";
+  pointer-events: none;
+  animation: xr-beckon 1.7s var(--p-ease) infinite;
+}
+@keyframes xr-beckon {
+  from {
+    inset: -1px;
+    opacity: 1;
+  }
+  to {
+    inset: -9px;
+    opacity: 0;
+  }
+}
+.xr-btn-wait {
+  background-image: linear-gradient(var(--p-hot), var(--p-hot));
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+}
+.xr-btn-wait.is-waiting {
+  border-color: var(--p-hot);
+  color: var(--color-primary-content);
+  cursor: progress;
+  animation: xr-fill 3s linear both;
+}
+@keyframes xr-fill {
+  to {
+    background-size: 100% 100%;
+  }
+}
+
+.xr-switch {
+  flex-shrink: 0;
+  width: 2.9rem;
+  height: 1.6rem;
+  padding: 3px;
+  border: 1px solid var(--p-ink);
+  border-radius: 2px;
+  background: var(--color-base-100);
+  cursor: pointer;
+  transition:
+    background-color 200ms,
+    border-color 200ms;
+}
+.xr-switch span {
+  display: block;
+  width: 1.1rem;
+  height: 100%;
+  background: var(--p-ink);
+  transition:
+    transform 260ms var(--p-ease),
+    background-color 200ms;
+}
+.xr-switch[aria-checked="true"] {
+  border-color: var(--p-hot);
+  background: var(--p-hot);
+}
+.xr-switch[aria-checked="true"] span {
+  background: var(--color-primary-content);
+  transform: translateX(1.3rem);
+}
+
+/* A patch target: flashes, and shows its id, when a patch lands on it. */
+.xr-target {
+  position: relative;
+  outline: 1px solid transparent;
+  outline-offset: 5px;
+}
+.xr-tag {
+  position: absolute;
+  right: -6px;
+  bottom: calc(100% + 5px);
+  z-index: 1;
+  padding: 0 0.35rem;
+  background: var(--p-hot);
+  color: var(--color-primary-content);
+  font-family: var(--p-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+.xr-target.is-hit {
+  animation: xr-hit 1.5s var(--p-ease);
+}
+.xr-target.is-hit .xr-tag {
+  animation: xr-tag 1.5s linear;
+}
+@keyframes xr-hit {
+  0%,
+  45% {
+    outline-color: var(--p-hot);
+    background-color: var(--p-hot-12);
+  }
+}
+@keyframes xr-tag {
+  0%,
+  70% {
+    opacity: 1;
+  }
+}
+
+/* ── The wire log: a sequence diagram drawn by real traffic ──────────── */
+
+.xr-log {
+  flex: 1 1 0;
+  min-height: 11rem;
+  max-height: 26rem;
+  overflow-y: auto;
+  padding: 0.5rem 0 0.75rem;
+}
+@media (min-width: 1024px) {
+  .xr-log {
+    max-height: none;
+  }
+}
+.xr-log-foot {
+  flex-shrink: 0;
+  padding: 0.6rem 1.25rem 0.75rem;
+  border-top: 1px solid var(--p-line);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--p-dim);
+}
+
+.xr-msg {
+  animation: xr-in 420ms var(--p-ease) both;
+}
+@keyframes xr-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.xr-msg-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 0.75rem;
+  padding: 0.5rem 1.25rem 0;
+  list-style: none;
+}
+.xr-msg-head::-webkit-details-marker {
+  display: none;
+}
+summary.xr-msg-head {
+  cursor: pointer;
+}
+summary.xr-msg-head:hover .xr-msg-label {
+  text-decoration: underline;
+  text-decoration-color: var(--p-dim);
+  text-underline-offset: 3px;
+}
+.xr-msg-label {
+  overflow: hidden;
+  font-family: var(--p-mono);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xr-msg-label b {
+  font-weight: 600;
+}
+.xr-msg-also {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--p-dim);
+}
+.xr-msg-meta {
+  font-family: var(--p-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--p-dim);
+}
+/* The arrow runs edge to edge: from the browser pane to the server pane. */
+.xr-msg-line {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 9px;
+  margin: 0.25rem -1.25rem 0;
+  color: color-mix(in oklab, var(--color-base-content) 55%, transparent);
+}
+.xr-msg-line::before {
+  position: absolute;
+  top: 4px;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: currentColor;
+  content: "";
+  transform-origin: left;
+  animation: xr-draw 520ms var(--p-ease) both;
+}
+.xr-msg-line::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 9px;
+  height: 9px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  content: "";
+  animation: xr-head 520ms var(--p-ease) both;
+}
+.xr-msg--down .xr-msg-line {
+  color: var(--p-hot);
+}
+.xr-msg--down .xr-msg-line::before {
+  transform-origin: right;
+}
+.xr-msg--down .xr-msg-line::after {
+  right: auto;
+  left: 0;
+  clip-path: polygon(100% 0, 0 50%, 100% 100%);
+}
+@keyframes xr-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes xr-head {
+  0%,
+  55% {
+    opacity: 0;
+  }
+}
+
+.xr-msg-body {
+  max-height: 14rem;
+  margin: 0.6rem 1.25rem 0.25rem;
+  padding: 0.7rem 0.85rem;
+  overflow: auto;
+  border: 1px solid var(--p-line);
+  background: var(--color-base-200);
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.xr-msg--note {
+  padding: 0.45rem 1.25rem 1.1rem;
+  font-size: 12.5px;
+  text-align: center;
+  color: var(--p-dim);
+}
+.xr-msg--open {
+  padding-bottom: 0.9rem;
+  background: linear-gradient(90deg, var(--p-hot) 55%, transparent 0) 0 calc(100% - 0.45rem) / 12px
+    1px repeat-x;
+  color: var(--p-ink);
+  font-weight: 600;
+  animation:
+    xr-in 420ms var(--p-ease) both,
+    xr-flow 700ms linear infinite;
+}
+@keyframes xr-flow {
+  to {
+    background-position-x: 12px;
+  }
+}
+
+/* ── The code pane ───────────────────────────────────────────────────── */
+
+.xr-code {
+  position: relative;
+  padding: 1rem 0 1.25rem;
+}
+@media (min-width: 1024px) {
+  .xr-code {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+.xr-code > p {
+  padding-inline: 1.25rem;
+}
+.xr-code-file {
+  font-family: var(--p-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: #cfcfcf;
+}
+.xr-code-file span {
+  font-family: var(--p-sans);
+  color: #a3a3a3;
+}
+.xr-code .tour-code {
+  padding: 0.4rem 1.25rem;
+  font-size: 12.5px;
+  transition:
+    background-color 260ms,
+    opacity 260ms;
+}
+.xr-code.is-tracing .xr-fn {
+  opacity: 0.45;
+}
+.xr-code.is-tracing .xr-fn[data-active] {
+  background: color-mix(in oklab, var(--p-hot) 28%, transparent);
+  opacity: 1;
+}
+
+.xr-meter {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+  padding: 0.85rem 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.xr-meter [data-xr="state"] {
+  font-weight: 600;
+}
+.xr-meter-dot {
+  align-self: center;
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  background: var(--p-line);
+}
+.xr-meter.is-live .xr-meter-dot {
+  background: var(--p-hot);
+  animation: p-pulse 1.4s ease-in-out infinite;
+}
+@keyframes p-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* ══ The sentences ══════════════════════════════════════════════════ */
+
+.st-title {
+  max-width: 1180px;
+  margin-inline: auto;
+  padding: 1.5rem 1.5rem 0;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+.st-title span {
+  margin-left: 0.35rem;
+  font-weight: 400;
+  color: var(--p-dim);
+}
+
+.st-scene {
+  display: flex;
+  max-width: 1180px;
+  min-height: calc(100svh - 3.5rem);
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(2rem, 6vh, 3.75rem);
+  margin-inline: auto;
+  padding: clamp(3.5rem, 10vh, 6rem) 1.5rem;
+  scroll-margin-top: 3.5rem;
+}
+.st-scene-first {
+  min-height: calc(100svh - 3.5rem - 2.9rem);
+  padding-top: clamp(2rem, 6vh, 4rem);
+}
+
+.st-sentence {
+  max-width: 16ch;
+  font-size: clamp(2.6rem, 8.6vw, 6rem);
+  font-weight: 800;
+  font-stretch: 82%;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+/* The word is the control. */
+.st-word {
+  position: relative;
+  display: inline-block;
+  margin: 0 0.02em;
+  padding: 0 0.13em 0.05em;
+  background: var(--p-hot);
+  color: var(--color-primary-content);
+  font: inherit;
+  font-stretch: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition:
+    background-color 160ms,
+    color 160ms,
+    transform 160ms var(--p-ease);
+}
+.st-word:hover {
+  background: var(--p-ink);
+  color: var(--color-base-100);
+}
+.st-word:active {
+  transform: translateY(0.04em) scale(0.985);
+}
+.tour .st-word:focus-visible {
+  outline: 4px solid var(--p-ink);
+  outline-offset: 4px;
+}
+/* Until the first press, the first word asks for it. */
+.st-word.is-fresh::after {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--p-hot);
+  content: "";
+  pointer-events: none;
+  animation: st-beckon 1.9s var(--p-ease) infinite;
+}
+@keyframes st-beckon {
+  from {
+    inset: 0;
+    opacity: 1;
+  }
+  to {
+    inset: -0.22em;
+    opacity: 0;
+  }
+}
+.st-word-switch[aria-checked="true"] {
+  background:
+    linear-gradient(90deg, var(--p-hot) 55%, transparent 0) 0 100% / 0.24em 0.07em repeat-x,
+    var(--p-ink);
+  color: var(--color-base-100);
+  animation: st-flow 700ms linear infinite;
+}
+@keyframes st-flow {
+  to {
+    background-position-x: 0.24em, 0;
+  }
+}
+
+.st-proof {
+  display: grid;
+  gap: 1.75rem 3.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--p-ink);
+}
+@media (min-width: 900px) {
+  .st-proof {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+}
+.st-result {
+  min-width: 0;
+}
+.st-code {
+  align-self: start;
+  min-width: 0;
+}
+
+/* The part of the code a visitor may change: same orange as the words. */
+.st-edit {
+  width: 24ch;
+  min-width: 4ch;
+  max-width: 100%;
+  height: 1.55em;
+  margin-right: 0.15em;
+  padding: 0 0.4em;
+  border: 0;
+  border-radius: 0;
+  background: var(--p-hot);
+  color: #111;
+  font: inherit;
+  caret-color: #111;
+  field-sizing: content;
+}
+@supports (field-sizing: content) {
+  .st-edit {
+    width: auto;
+  }
+}
+.st-edit::selection {
+  background: #111;
+  color: var(--p-hot);
+}
+
+.st-idle {
+  max-width: 38ch;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--p-dim);
+}
+.st-label {
+  margin-bottom: 0.45rem;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--p-dim);
+}
+.st-receipt {
+  display: grid;
+  gap: 0.7rem;
+}
+.st-receipt > div {
+  display: grid;
+  grid-template-columns: 6.25rem minmax(0, 1fr);
+  gap: 0.75rem;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.st-receipt dt {
+  padding-top: 0.1rem;
+  font-size: 14px;
+  color: var(--p-dim);
+}
+.st-receipt code {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#s2-answer {
+  font-size: clamp(1.2rem, 2.2vw, 1.45rem);
+  font-weight: 650;
+  line-height: 1.35;
+}
+.st-result:has(.st-frame-idle) #s2-answer {
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--p-dim);
+}
+/* The answer carries no class of its own, so it borrows the frame's cue. */
+.st-result:has(#s2-frame.st-land-0) #s2-answer {
+  animation: st-land-0 1.3s var(--p-ease);
+}
+.st-result:has(#s2-frame.st-land-1) #s2-answer {
+  animation: st-land-1 1.3s var(--p-ease);
+}
+.st-frame {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--p-line);
+  background: var(--color-base-200);
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.st-frame-idle {
+  color: var(--p-dim);
+}
+/* A patch just landed here. Two names for one animation: see the page. */
+.st-land-0 {
+  animation: st-land-0 1.3s var(--p-ease);
+}
+.st-land-1 {
+  animation: st-land-1 1.3s var(--p-ease);
+}
+@keyframes st-land-0 {
+  from {
+    outline: 2px solid var(--p-hot);
+    outline-offset: 5px;
+    background-color: var(--p-hot-30);
+  }
+  to {
+    outline: 2px solid transparent;
+    outline-offset: 5px;
+  }
+}
+@keyframes st-land-1 {
+  from {
+    outline: 2px solid var(--p-hot);
+    outline-offset: 5px;
+    background-color: var(--p-hot-30);
+  }
+  to {
+    outline: 2px solid transparent;
+    outline-offset: 5px;
+  }
+}
+
+.st-bar-note {
+  overflow: hidden;
+  padding: 0.2rem 0.5rem;
+  font-family: var(--p-mono);
+  font-size: 12px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--p-dim);
+}
+
+@media (max-width: 639px) {
+  .st-bar-note {
+    padding-inline: 0;
+    font-size: 11px;
+    text-overflow: clip;
+  }
+}
+
+/* Sentence 3's stand-in app */
+.st-app {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 9.5rem) minmax(0, 1fr);
+  min-height: 14rem;
+  border: 1px solid var(--p-ink);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.st-app-top {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--p-line);
+}
+.st-target {
+  position: relative;
+}
+.st-id {
+  display: block;
+  font-family: var(--p-mono);
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.68;
+}
+#s3-badge {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 0.15rem 0.5rem;
+  padding: 0.1rem 0.25rem;
+}
+#s3-badge b {
+  min-width: 1.5rem;
+  padding: 0 0.4rem;
+  background: var(--p-hot);
+  color: var(--color-primary-content);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+#s3-badge b.is-zero {
+  background: var(--p-line);
+  color: var(--p-ink);
+}
+.st-app-side {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  padding: 0.75rem 0.9rem;
+  border-right: 1px solid var(--p-line);
+}
+.st-app-side li:not(.st-id) {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.st-app-main {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+}
+.st-app-rows li:not(.st-id) {
+  display: flex;
+  min-width: 0;
+  gap: 0.6rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--p-line);
+}
+.st-app-rows li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--p-dim);
+}
+.st-app-toast {
+  align-self: flex-end;
+  max-width: 100%;
+  margin-top: auto;
+  padding: 0.4rem 0.7rem;
+  background: var(--p-ink);
+  color: var(--color-base-100);
+  font-size: 13px;
+}
+
+@media (max-width: 479px) {
+  .st-app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .st-app-side {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--p-line);
+  }
+  .st-app-side .st-id {
+    width: 100%;
+  }
+}
+
+/* Sentence 5, while the stream is open */
+.st-live-status {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.1rem;
+  font-size: 17px;
+  font-weight: 650;
+}
+.st-live-status i {
+  width: 0.6rem;
+  height: 0.6rem;
+  background: var(--p-hot);
+  animation: p-pulse 1.4s ease-in-out infinite;
+}
+.st-receipt-live > div {
+  align-items: center;
+}
+.st-receipt-live dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+}
+.st-receipt-live dt {
+  padding-top: 0;
+}
+.st-num {
+  min-width: 1.5ch;
+  font-size: 1.35rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.st-receipt code.st-num {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.st-aside {
+  font-size: 14px;
+  color: var(--p-dim);
+}
+.st-note {
+  max-width: 50ch;
+  margin-top: 1.25rem;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--p-dim);
+}
+.st-note code {
+  font-size: 13.5px;
+  color: var(--p-ink);
+}
+
+/* Who is here: one square per live tab. */
+.st-here {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+}
+.st-here ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.st-here li {
+  width: 1.15rem;
+  height: 1.15rem;
+  background: var(--p-ink);
+}
+.st-here li.is-you {
+  background: var(--p-hot);
+}
+.st-here li.is-waving-0 {
+  animation: st-wave-0 900ms var(--p-ease);
+}
+.st-here li.is-waving-1 {
+  animation: st-wave-1 900ms var(--p-ease);
+}
+@keyframes st-wave-0 {
+  0% {
+    outline: 2px solid var(--p-hot);
+    outline-offset: 0;
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(-0.55rem);
+  }
+  100% {
+    outline: 2px solid transparent;
+    outline-offset: 9px;
+    transform: translateY(0);
+  }
+}
+@keyframes st-wave-1 {
+  0% {
+    outline: 2px solid var(--p-hot);
+    outline-offset: 0;
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(-0.55rem);
+  }
+  100% {
+    outline: 2px solid transparent;
+    outline-offset: 9px;
+    transform: translateY(0);
+  }
+}
+
+/* The inbox: a stage in the same column as the sentences. */
+.st-stage {
+  max-width: 1180px;
+  margin-inline: auto;
+  padding: 3rem 1.5rem clamp(3rem, 8vh, 5rem);
+  scroll-margin-top: 3.5rem;
+}
+.st-stage-head {
+  display: grid;
+  gap: 0.9rem 3rem;
+  padding-bottom: 1.75rem;
+}
+.st-stage-head p {
+  max-width: 54ch;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--p-dim);
+}
+@media (min-width: 900px) {
+  .st-stage-head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: end;
+  }
+}
+.st-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--p-ink);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 150ms,
+    color 150ms;
+}
+.st-btn:hover {
+  background: var(--p-ink);
+  color: var(--color-base-100);
+}
+
+/* The rail: where you are, and which sentences you have made true. */
+.st-rail {
+  position: fixed;
+  top: 50%;
+  right: 1.1rem;
+  z-index: 20;
+  display: none;
+  flex-direction: column;
+  gap: 0.45rem;
+  transform: translateY(-50%);
+}
+@media (min-width: 1300px) {
+  .st-rail {
+    display: flex;
+  }
+}
+.st-rail a {
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border: 1px solid var(--p-line);
+  background: var(--color-base-100);
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--p-dim);
+  transition:
+    background-color 200ms,
+    border-color 200ms,
+    color 200ms;
+}
+.st-rail a.is-here {
+  border-color: var(--p-ink);
+  color: var(--p-ink);
+}
+.st-rail a.is-done {
+  border-color: var(--p-hot);
+  background: var(--p-hot);
+  color: var(--color-primary-content);
+}
+.st-rail a.is-done {
+  border-color: var(--p-ink);
+}
+.st-rail a.is-here {
+  outline: 2px solid var(--p-ink);
+  outline-offset: 2px;
+}
+
+/* The close: the accent takes the whole field. */
+.st-whole {
+  --ink: #0c0c0c;
+  margin-top: 3rem;
+  padding: clamp(4rem, 12vh, 8rem) 1.5rem;
+  background: var(--p-hot);
+  color: var(--ink);
+}
+.st-whole ::selection {
+  background: var(--ink);
+  color: var(--p-hot);
+}
+.tour .st-whole a:focus-visible {
+  outline-color: var(--ink);
+}
+.st-whole-inner {
+  display: grid;
+  max-width: calc(1180px - 3rem);
+  gap: 3rem;
+  margin-inline: auto;
+}
+@media (min-width: 900px) {
+  .st-whole-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 4rem;
+  }
+}
+.st-install {
+  margin-top: 2rem;
+}
+.st-install code {
+  display: inline-block;
+  padding: 0.65rem 0.95rem;
+  background: var(--ink);
+  color: #f2f2f2;
+  font-size: clamp(0.95rem, 2.4vw, 1.1rem);
+}
+.st-whole-code {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+}
+.st-whole .tour-codebox {
+  --code-bg: #0c0c0c;
+  border-color: #0c0c0c;
+}
+.st-links {
+  display: grid;
+  gap: 0.35rem 2rem;
+  margin-top: 2rem;
+  font-size: 17px;
+  font-weight: 650;
+}
+@media (min-width: 520px) {
+  .st-links {
+    grid-template-columns: repeat(2, max-content);
+  }
+}
+.st-links a {
+  display: inline-block;
+  padding: 0.3rem 0;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  transition: text-underline-offset 180ms var(--p-ease);
+}
+.st-links a:hover {
+  text-underline-offset: 7px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour *,
+  .tour *::before,
+  .tour *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
