@@ -31,7 +31,7 @@ defmodule DstarDemoWeb.PatchLabPage do
 
     ~H"""
     <.demo_shell
-      active="Patch Lab"
+      active={~p"/patch-lab"}
       title="Patch & morph lab"
       summary="Watch the server name an exact selector and DOM operation while Datastar morphs, inserts, removes, and animates the result with browser View Transitions."
       signals={%{selected_mode: @selected_mode, hovered_mode: "", patch_count: @patch_count}}

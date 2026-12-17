@@ -45,7 +45,7 @@ defmodule DstarDemoWeb.ScriptsPage do
 
     ~H"""
     <.demo_shell
-      active="Scripts"
+      active={~p"/scripts"}
       title="Script helpers"
       summary="Dstar can append safe script actions over SSE for one-off browser effects, console diagnostics, and redirects."
       signals={

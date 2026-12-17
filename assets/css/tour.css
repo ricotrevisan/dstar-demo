@@ -1,5 +1,6 @@
 /* The landing page, scoped under .tour, plus the site header every page
-   shares (.site-header), which uses the same face.
+   shares (.site-header), which uses the same face. The showcase builds on
+   this file: see showcase.css.
 
    The two faces are self-hosted from priv/static/fonts (both OFL): Hubot
    Sans, a variable grotesque with a width axis and a slab-serifed capital I,

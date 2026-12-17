@@ -1,12 +1,51 @@
 defmodule DstarDemoWeb.StreamingDashboardPage do
+  @moduledoc """
+  `/streaming`: a long job with progress.
+
+  One POST opens a stream, the server pushes eight steps down it, and the
+  response ends when the job does.
+
+  `demo/1` is the working part on its own, so `/showcase` can run it as a
+  preview; that page hands its stream to `stream_key/1`, `handle_connect/2`
+  and `handle_info/2` here.
+
+  The lines between the xray markers are shown on the page, verbatim, by
+  `DstarDemoWeb.XrayComponents`, so keep them readable.
+  """
   use DstarDemoWeb, :dstar_page
+
+  import DstarDemoWeb.XrayComponents
+
+  @blocks DstarDemoWeb.XraySource.read!(__ENV__.file)
 
   @stream_steps 8
   @stream_delay if Mix.env() == :test, do: 0, else: 280
 
+  # One line of guidance at a time; @guide_on moves it on as rows cross the
+  # wire (see XrayComponents.guide/1). Running the job again goes back a step.
+  @guide [
+    "Press “Run the job”, then watch the middle column.",
+    "One request went up and it is still open. Every orange arrow since is the server speaking first.",
+    "The job finished, so the response ended. Nothing is left running on the server for this tab."
+  ]
+  @guide_on Enum.join(
+              [
+                "evt.detail.kind == 'request' && $_step == 2 && ($_step = 1)",
+                "evt.detail.kind == 'frame' && evt.detail.pushed && $_step == 0 && ($_step = 1)",
+                "evt.detail.kind == 'close' && evt.detail.stream && ($_step = 2)"
+              ],
+              "; "
+            )
+
   @impl Dstar.Page
   def mount(conn, _params) do
     assign(conn,
+      page_title: "A long job with progress, with Dstar",
+      meta: %{
+        description:
+          "A long-running job that reports its progress, in Phoenix with Dstar: one POST stays open, the server pushes each step as HTML, and the response ends when the job does.",
+        path: ~p"/streaming"
+      },
       streamStatus: "idle",
       tick: 0,
       throughput: 118,
@@ -15,6 +54,7 @@ defmodule DstarDemoWeb.StreamingDashboardPage do
     )
   end
 
+  # xray:begin
   # POST /streaming — Dstar.Page.Plug opens the SSE stream (deduplicated
   # per tab via stream_key/1) and then owns the receive loop.
   @impl Dstar.Page
@@ -47,26 +87,23 @@ defmodule DstarDemoWeb.StreamingDashboardPage do
           progress: progress,
           streamStatus: "live"
         })
-        |> patch(&metric_tile/1,
+        |> patch(&metric/1,
           id: "metric-throughput",
           title: "Throughput",
           value: "#{throughput}/min",
-          detail: "ingested events",
-          tone: "good"
+          detail: "ingested events"
         )
-        |> patch(&metric_tile/1,
+        |> patch(&metric/1,
           id: "metric-latency",
           title: "Latency",
           value: "#{latency} ms",
-          detail: "edge to patch",
-          tone: "info"
+          detail: "edge to patch"
         )
-        |> patch(&metric_tile/1,
+        |> patch(&metric/1,
           id: "metric-progress",
           title: "Progress",
           value: "#{progress}%",
-          detail: "stream live",
-          tone: "warn"
+          detail: "stream live"
         )
         |> patch(&activity_row/1, [tick: tick], selector: "#activity-log", mode: :prepend)
 
@@ -86,156 +123,174 @@ defmodule DstarDemoWeb.StreamingDashboardPage do
     {:halt, conn}
   end
 
+  # xray:end
+
   @impl Dstar.Page
   def render(assigns) do
-    assigns = Map.put(assigns, :snippet, DstarDemoWeb.Snippets.fetch!(:streaming_dashboard))
+    assigns =
+      Map.merge(assigns, %{
+        blocks: @blocks,
+        guide: @guide,
+        guide_on: @guide_on,
+        comparison: DstarDemoWeb.Snippets.fetch!(:streaming_dashboard)
+      })
 
     ~H"""
-    <.demo_shell
-      active="Streaming"
-      title="Progressive SSE workflow"
-      summary="One ordinary POST stays open long enough to deliver a sequence of signal and HTML patches, then completes without leaving a page process resident."
-      signals={
-        %{
-          streamStatus: @streamStatus,
+    <.demo_page
+      path={~p"/streaming"}
+      route={~s|dstar "/streaming", StreamingDashboardPage|}
+      file="streaming_dashboard_page.ex"
+      blocks={@blocks}
+      stream=""
+      guide={@guide}
+      guide_on={@guide_on}
+      points={[
+        "One POST carries many progressive patches and then ends cleanly.",
+        "connect/1 posts to the page path and opens the stream.",
+        "stream_key/1 deduplicates by demo scope plus tabId.",
+        "handle_info/2 receives ticks from the library-owned loop.",
+        "Metric tiles and activity rows are patched independently."
+      ]}
+      comparison={@comparison}
+    >
+      <:browser>
+        <.demo
+          status={@streamStatus}
+          tick={@tick}
+          throughput={@throughput}
+          latency={@latency}
+          progress={@progress}
+        />
+      </:browser>
+      <:not_shown>
+        Not shown: the three components the handlers render, <code>metric/1</code>,
+        <code>stream_frame/1</code>
+        and <code>activity_row/1</code>.
+      </:not_shown>
+    </.demo_page>
+    """
+  end
+
+  @doc """
+  The job: its button, progress bar, three numbers and step log. It declares
+  its own signals, so it works on any page whose module hands its stream to
+  this one's callbacks.
+  """
+  attr :status, :string, default: "idle"
+  attr :tick, :integer, default: 0
+  attr :throughput, :integer, default: 118
+  attr :latency, :integer, default: 42
+  attr :progress, :integer, default: 0
+
+  def demo(assigns) do
+    ~H"""
+    <section
+      id="stream-dashboard"
+      class="dm-job"
+      data-signals={
+        Jason.encode!(%{
+          streamStatus: @status,
           tick: @tick,
           throughput: @throughput,
           latency: @latency,
           progress: @progress
-        }
+        })
       }
+      data-on:online__window={connect(opts: "{retryMaxCount: 0}")}
     >
-      <:demo>
-        <section
-          id="stream-dashboard"
-          data-on:online__window={connect(opts: "{retryMaxCount: 0}")}
-          class="grid gap-5"
+      <div class="dm-job-top">
+        <%!-- xray:begin --%>
+        <button
+          id="start-stream"
+          type="button"
+          class="dm-go"
+          data-on:click={connect(opts: "{retryMaxCount: 0}")}
         >
-          <div class="flex flex-wrap items-center justify-between gap-3 border border-base-300 bg-base-200 p-4">
-            <div>
-              <p class="text-sm font-semibold text-base-content">Live operations lane</p>
-              <p class="mt-1 text-sm text-base-content/70">
-                Bounded demo stream, safe to restart repeatedly.
-              </p>
-            </div>
-            <button
-              id="start-stream"
-              data-on:click={connect(opts: "{retryMaxCount: 0}")}
-              class="inline-flex items-center gap-2 rounded-md border border-primary bg-primary px-4 py-2.5 text-sm font-medium text-primary-content transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              <.icon name="hero-play-micro" class="size-4" /> Start stream
-            </button>
-          </div>
+          Run the job
+        </button>
+        <%!-- xray:end --%>
+        <p class="dm-job-status" data-class:is-live="$streamStatus == 'live'">
+          <i aria-hidden="true"></i>
+          <span data-text="$streamStatus">{@status}</span>
+        </p>
+      </div>
 
-          <div id="metric-grid" class="grid gap-3 md:grid-cols-3">
-            <.metric_tile
-              id="metric-throughput"
-              title="Throughput"
-              value={"#{@throughput}/min"}
-              detail="ingested events"
-              tone="good"
-            />
-            <.metric_tile
-              id="metric-latency"
-              title="Latency"
-              value={"#{@latency} ms"}
-              detail="edge to patch"
-              tone="info"
-            />
-            <.metric_tile
-              id="metric-progress"
-              title="Progress"
-              value={"#{@progress}%"}
-              detail={"stream #{@streamStatus}"}
-              tone="warn"
-            />
-          </div>
+      <div
+        class="dm-bar"
+        role="progressbar"
+        aria-label="Job progress"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow={@progress}
+        data-attr:aria-valuenow="$progress"
+      >
+        <span style={"width: #{@progress}%"} data-style:width="$progress + '%'"></span>
+      </div>
 
-          <.stream_frame tick={@tick} status={@streamStatus} />
-        </section>
-      </:demo>
+      <dl id="metric-grid" class="dm-metrics">
+        <.metric
+          id="metric-throughput"
+          title="Throughput"
+          value={"#{@throughput}/min"}
+          detail="ingested events"
+        />
+        <.metric
+          id="metric-latency"
+          title="Latency"
+          value={"#{@latency} ms"}
+          detail="edge to patch"
+        />
+        <.metric
+          id="metric-progress"
+          title="Progress"
+          value={"#{@progress}%"}
+          detail={"stream #{@status}"}
+        />
+      </dl>
 
-      <:how_it_works>
-        <.key_points items={[
-          "One POST carries many progressive patches and then ends cleanly.",
-          "connect/1 posts to the page path and opens the stream.",
-          "stream_key/1 deduplicates by demo scope plus tabId.",
-          "handle_info/2 receives ticks from the library-owned loop.",
-          "Metric tiles and activity rows are patched independently."
-        ]} />
+      <.stream_frame tick={@tick} status={@status} />
+    </section>
+    """
+  end
 
-        <.prose>
-          <code class="font-mono text-sm">connect/1</code>
-          posts to the page path and <code class="font-mono text-sm">Dstar.Page.Plug</code>
-          opens a server-sent event stream, then owns the receive loop.
-          <code class="font-mono text-sm">stream_key/1</code>
-          registers it per demo scope plus tab, so starting it again in the same tab replaces the
-          old stream instead of running two. Each tick patches the three metric tiles and prepends
-          one activity row; the final tick returns <code class="font-mono text-sm">{"{:halt, conn}"}</code>.
-        </.prose>
+  attr :id, :string, required: true
+  attr :title, :string, required: true
+  attr :value, :string, required: true
+  attr :detail, :string, required: true
 
-        <div class="mt-6">
-          <.code_block
-            language={@snippet.wiring_language}
-            label={@snippet.source}
-            code={@snippet.wiring}
-          />
-        </div>
-      </:how_it_works>
-
-      <:comparison>
-        <.prose>
-          Both sides push eight ticks at 280ms, update the same three metrics, and
-          prepend one activity row per tick.
-        </.prose>
-
-        <.compare>
-          <:dstar>
-            <.code_block
-              language={@snippet.wiring_language}
-              label={@snippet.source}
-              code={@snippet.wiring}
-            />
-          </:dstar>
-
-          <:liveview>
-            <.code_block language="elixir" label="illustrative" code={@snippet.liveview} />
-          </:liveview>
-        </.compare>
-      </:comparison>
-    </.demo_shell>
+  def metric(assigns) do
+    ~H"""
+    <div id={@id} class="dm-metric">
+      <dt>{@title} <span>{@detail}</span></dt>
+      <dd><b>{@value}</b></dd>
+    </div>
     """
   end
 
   attr :tick, :integer, required: true
   attr :status, :string, required: true
 
+  # handle_connect/2 renders this at tick 0, which empties the log for a new
+  # run. The last patch renders it at the final tick, and must not: so a
+  # finished job lists every step again, and the morph finds them all in place.
   def stream_frame(assigns) do
+    ticks = if assigns.status == "complete", do: assigns.tick..0//-1, else: [assigns.tick]
+    assigns = assign(assigns, ticks: ticks, steps: @stream_steps)
+
     ~H"""
-    <div id="stream-frame" class="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
-      <section class="border border-base-300 bg-base-200 p-4">
-        <div class="flex items-center justify-between gap-3">
-          <div>
-            <p class="text-sm font-semibold text-base-content">Activity stream</p>
-            <p class="mt-1 font-mono text-xs text-base-content/65">latest tick: {@tick}</p>
-          </div>
-          <.pill label={@status} tone={if(@status == "complete", do: "good", else: "info")} />
-        </div>
-
-        <div id="activity-log" class="mt-4 space-y-2">
-          <.activity_row tick={@tick} />
-        </div>
-      </section>
-
-      <aside class="border border-base-300 bg-base-100 p-4">
-        <p class="font-mono text-xs tracking-wide text-base-content/65 uppercase">
-          Deduplication
+    <div id="stream-frame" class="dm-steps">
+      <p class="dm-steps-head">
+        <b>Steps</b>
+        <span data-text={"$tick + ' of #{@steps} · ' + $streamStatus"}>
+          {@tick} of {@steps} · {@status}
+        </span>
+      </p>
+      <div id="activity-log" class="dm-steps-log">
+        <p :if={@status == "idle"} id="activity-idle" class="dm-step">
+          <span>Nothing is running. Press “Run the job”.</span>
         </p>
-        <p class="mt-3 text-sm leading-6 text-base-content/70">
-          The body exposes a per-tab signal named tabId. stream_key/1 registers this
-          connection and replaces any older stream for the same tab.
-        </p>
-      </aside>
+        <.activity_row :for={tick <- @ticks} :if={@status != "idle"} tick={tick} />
+      </div>
     </div>
     """
   end
@@ -243,27 +298,14 @@ defmodule DstarDemoWeb.StreamingDashboardPage do
   attr :tick, :integer, required: true
 
   def activity_row(assigns) do
-    tick = assigns.tick
-
-    assigns =
-      assigns
-      |> Map.put(
-        :phase,
-        Enum.at(["queued", "validated", "patched", "broadcast"], rem(tick, 4))
-      )
-      |> Map.put(:severity, Enum.at(["good", "info", "warn"], rem(tick, 3)))
+    assigns = assign(assigns, steps: @stream_steps)
 
     ~H"""
-    <div
-      id={"activity-#{@tick}"}
-      class="flex items-center justify-between gap-3 border border-base-300 bg-base-100 px-3 py-2"
-    >
-      <div class="min-w-0">
-        <p class="truncate text-sm font-medium text-base-content">Patch cycle {@tick} {@phase}</p>
-        <p class="text-xs text-base-content/65">server-sent event delivered to this tab</p>
-      </div>
-      <.pill label={"t+#{@tick}"} tone={@severity} />
-    </div>
+    <p id={"activity-#{@tick}"} class="dm-step">
+      <code>t+{@tick}</code>
+      <span :if={@tick == 0}>Job accepted. This response stays open.</span>
+      <span :if={@tick > 0}>Step {@tick} of {@steps} done</span>
+    </p>
     """
   end
 end

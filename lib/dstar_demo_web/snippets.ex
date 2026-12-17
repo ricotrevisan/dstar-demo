@@ -8,6 +8,10 @@ defmodule DstarDemoWeb.Snippets do
   side of the LiveView comparison — one verified excerpt, checked once.
   `liveview` and `note` are the other two parts of that comparison; a demo with
   no comparison yet leaves them `nil` and renders no `<:comparison>` slot.
+
+  A demo on the X-ray layout (`DstarDemoWeb.XrayComponents`) shows its handlers
+  straight from its own source file, so it has no `wiring` to keep in step; it
+  keeps only the `liveview` and `note` of its comparison.
   """
 
   @pages "lib/dstar_demo_web/pages"
@@ -148,23 +152,7 @@ defmodule DstarDemoWeb.Snippets do
     },
     active_search: %{
       source: "#{@pages}/active_search_page.ex",
-      wiring_language: "elixir",
-      wiring: """
-      def handle_event(conn, "search", signals) do
-        query = String.trim(signals["query"] || "")
-        segment = signals["segment"] || "all"
-        results = search(query, segment)
-
-        # The client owns query/segment — echoing them back would clobber
-        # anything typed while this response was in flight.
-        patch(conn, &result_panel/1,
-          results: results,
-          query: query,
-          segment: segment,
-          result_count: length(results)
-        )
-      end
-      """,
+      wiring: nil,
       liveview: """
       # Illustrative LiveView equivalent — not compiled or run.
       def mount(_params, _session, socket) do
@@ -232,19 +220,7 @@ defmodule DstarDemoWeb.Snippets do
     },
     streaming_dashboard: %{
       source: "#{@pages}/streaming_dashboard_page.ex",
-      wiring_language: "elixir",
-      wiring: """
-      def stream_key(_conn), do: {:dstar_demo, :streaming_dashboard}
-
-      @impl Dstar.Page
-      def handle_connect(conn, _params) do
-        Process.send_after(self(), {:tick, 1}, @stream_delay)
-
-        conn
-        |> patch_signals(%{streamStatus: "live", progress: 0, tick: 0})
-        |> patch(&stream_frame/1, [tick: 0, status: "live"], selector: "#stream-frame")
-      end
-      """,
+      wiring: nil,
       liveview: """
       # Illustrative LiveView equivalent — not compiled or run.
       @stream_steps 8

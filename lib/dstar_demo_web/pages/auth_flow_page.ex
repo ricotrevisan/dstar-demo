@@ -64,7 +64,7 @@ defmodule DstarDemoWeb.AuthFlowPage do
 
     ~H"""
     <.demo_shell
-      active="Auth Flow"
+      active={~p"/auth"}
       title="One authentication flow"
       summary="Dstar events and streams are ordinary HTTP requests. Put the page routes and component dispatcher behind one Phoenix authentication pipeline, and that same gate protects the initial render and every later interaction."
     >

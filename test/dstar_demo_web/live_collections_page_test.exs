@@ -15,8 +15,9 @@ defmodule DstarDemoWeb.LiveCollectionsPageTest do
     assert response =~ "Live collections"
     assert response =~ ~s(id="live-collections-demo")
     assert response =~ ~s(id="item-#{item.id}")
+    # In the sidebar under the name the showcase gives it.
     assert response =~ "Showcase"
-    assert response =~ "Examples / Reference"
+    assert response =~ DstarDemoWeb.Showcase.fetch!("/collections").title
   end
 
   test "renders independent filters, nudge wiring, and stable row ids", %{conn: conn} do

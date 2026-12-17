@@ -9,11 +9,14 @@ defmodule DstarDemoWeb.TourInbox do
   Those handlers live in `DstarDemoWeb.TourPage`, between `# xray:begin` and
   `# xray:end` markers. This module reads them from that file at compile
   time, so the code on screen is the code that answered.
+
+  The wire, server and meter panes are the ones every showcase demo uses
+  (`DstarDemoWeb.XrayComponents`); only the inbox itself is laid out here.
   """
   use Phoenix.Component
 
   import Dstar.Page.Helpers, only: [event: 1]
-  import DstarDemoWeb.TourComponents, only: [code_excerpt: 1]
+  import DstarDemoWeb.XrayComponents, only: [guide: 1, wire_pane: 1, server_pane: 1, meter: 1]
 
   @source Path.expand("../pages/tour_page.ex", __DIR__)
   @external_resource @source
@@ -23,37 +26,11 @@ defmodule DstarDemoWeb.TourInbox do
   @stream "inbox"
 
   # The handlers, one block per function, each tagged with the kind of request
-  # that runs it. The markers are built by concatenation so this code doesn't
-  # match itself.
-  @blocks @source
-          |> File.read!()
-          |> String.split("# xray" <> ":begin\n")
-          |> tl()
-          |> Enum.flat_map(fn part ->
-            part
-            |> String.split("# xray" <> ":end", parts: 2)
-            |> hd()
-            # A new block starts at each def, not at each blank line: a
-            # function body may have blank lines of its own.
-            |> String.split(~r/\n\n(?=  defp? )/, trim: true)
-          end)
-          |> Enum.reject(&(String.trim(&1) == ""))
-          |> Enum.map(fn block ->
-            key =
-              cond do
-                block =~ ~s|"read:"| -> "event:read"
-                block =~ ~s|"read_all"| -> "event:read_all"
-                block =~ ~s|"later"| -> "event:later"
-                block =~ "def handle_connect" -> "connect"
-                block =~ "def handle_info" -> "info"
-                block =~ "defp patch_inbox" -> "patch"
-              end
+  # that runs it.
+  @blocks DstarDemoWeb.XraySource.read!(@source)
 
-            {key, String.trim_trailing(block)}
-          end)
-
-  # One line of guidance at a time. assets/js/wire_tap.js moves it on as
-  # the visitor (or the server) does each thing.
+  # One line of guidance at a time, moved on by @guide_on as the visitor (or
+  # the server) does each thing.
   @guide [
     "Watch the middle column. This inbox just connected, and a mail is on its way.",
     "That mail was pushed: you clicked nothing. Now press “Mark all read”.",
@@ -61,6 +38,22 @@ defmodule DstarDemoWeb.TourInbox do
     "Nothing came, because nothing is connected. Press “Mark all read” and the page catches up.",
     "That is the whole model: requests by default, a stream where you ask for one."
   ]
+
+  # Run on every `wire` event (see XrayComponents.guide/1). Each step moves on
+  # only from the one it expects:
+  #   0 → 1  the server pushed a frame: the welcome mail
+  #   1 → 2  a "read" click was answered
+  #   2 → 3  "Mail me in 3 s" was pressed with no stream open, and the mail
+  #          would have arrived by now. Without a stream the page can't know.
+  #   3 → 4  the next "read" click was answered, and the page caught up
+  @guide_on Enum.join(
+              [
+                "evt.detail.kind == 'frame' && evt.detail.pushed && $_step == 0 && ($_step = 1)",
+                "evt.detail.kind == 'close' && evt.detail.event.startsWith('read') && ($_step = $_step == 3 ? 4 : $_step == 1 ? 2 : $_step)",
+                "evt.detail.kind == 'request' && evt.detail.event == 'later' && !evt.detail.live && setTimeout(() => $_step == 2 && ($_step = 3), 3600)"
+              ],
+              "; "
+            )
 
   @doc "The guide line, the three panes and the meter."
   attr :messages, :list, required: true
@@ -73,21 +66,15 @@ defmodule DstarDemoWeb.TourInbox do
       Map.merge(assigns, %{
         blocks: @blocks,
         guide: @guide,
+        guide_on: @guide_on,
         path: @path,
         stream: @stream,
-        lines:
-          @blocks |> Enum.map(fn {_, code} -> length(String.split(code, "\n")) end) |> Enum.sum(),
         stream_kb: bench.ds
       })
 
     ~H"""
-    <div class="xr" data-on:tour-step__window="$_step = Math.max($_step, evt.detail)">
-      <p id="xr-guide" class="xr-guide" aria-live="polite">
-        <span class="xr-guide-pips" aria-hidden="true">
-          <i :for={n <- 0..3} data-class:is-on={"$_step > #{n}"}></i>
-        </span>
-        <span data-text={"#{Jason.encode!(@guide)}[$_step]"}>{hd(@guide)}</span>
-      </p>
+    <div class="xr" data-wire-root data-on:wire__window={@guide_on}>
+      <.guide lines={@guide} />
 
       <div class="xr-panes">
         <%!-- ── Browser ─────────────────────────────────────────────── --%>
@@ -113,6 +100,7 @@ defmodule DstarDemoWeb.TourInbox do
                 data-class:is-beckon="$_step == 2 && $_live"
                 data-on:click={"$_live ? #{event("hangup")} : #{open_stream()}"}
                 data-on-intersect__once={open_stream()}
+                data-leave-event="hangup"
               >
                 <span></span>
               </button>
@@ -167,57 +155,15 @@ defmodule DstarDemoWeb.TourInbox do
           </div>
         </section>
 
-        <%!-- ── Wire ────────────────────────────────────────────────── --%>
-        <section class="xr-pane xr-pane-wire" aria-labelledby="xr-wire-h">
-          <header class="xr-pane-head">
-            <h3 id="xr-wire-h">Wire</h3>
-            <p>what crosses it</p>
-          </header>
-          <ol
-            id="xr-log"
-            class="xr-log"
-            data-stream={@stream}
-            data-events="read read_all later hangup"
-            aria-label="Requests and responses, oldest first"
-          >
-          </ol>
-          <p class="xr-log-foot">
-            Captured from this inbox's real traffic. Rows are spaced out so you can follow them;
-            the timings are the true ones. Select a row to read its payload.
-          </p>
-        </section>
+        <.wire_pane events="read read_all later hangup" stream={@stream} noun="inbox" nav />
 
-        <%!-- ── Server ──────────────────────────────────────────────── --%>
-        <section class="xr-pane xr-pane-server" aria-labelledby="xr-server-h">
-          <header class="xr-pane-head">
-            <h3 id="xr-server-h">Server</h3>
-            <p>what runs</p>
-          </header>
-          <div class="xr-code">
-            <p class="xr-code-file">router.ex</p>
-            <.code_excerpt code={~s|dstar "#{@path}", TourPage|} />
-            <p class="xr-code-file mt-4">
-              tour_page.ex <span>· {@lines} of its lines, read from the running file</span>
-            </p>
-            <.code_excerpt
-              :for={{key, code} <- @blocks}
-              code={code}
-              class="xr-fn"
-              data-xr-fn={key}
-            />
-            <p class="mt-4 text-[13px] leading-5 text-base-content/65">
-              Not shown: the template, the four sentences' own handlers, and the few lines that let
-              the switch hang up.
-            </p>
-          </div>
-        </section>
+        <.server_pane route={~s|dstar "#{@path}", TourPage|} file="tour_page.ex" blocks={@blocks}>
+          Not shown: the template, the four sentences' own handlers, and the few lines that let
+          the switch hang up.
+        </.server_pane>
       </div>
 
-      <p id="xr-meter" class="xr-meter" data-stream-kb={@stream_kb} aria-live="polite">
-        <span class="xr-meter-dot" aria-hidden="true"></span>
-        <span data-xr="state">Nothing in flight. The server keeps no process for this tab.</span>
-        <span data-xr="traffic" class="text-base-content/65"></span>
-      </p>
+      <.meter stream_kb={@stream_kb} noun="inbox" />
     </div>
     """
   end

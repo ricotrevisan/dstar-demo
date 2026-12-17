@@ -41,8 +41,21 @@ defmodule DstarDemoWeb.TourPageTest do
 
     # The wire tap is told which requests are the inbox's.
     log = LazyHTML.query(document, "#xr-log")
-    assert LazyHTML.attribute(log, "data-stream") == ["inbox"]
-    assert LazyHTML.attribute(log, "data-events") == ["read read_all later hangup"]
+    assert LazyHTML.attribute(log, "data-wire-stream") == ["inbox"]
+    assert LazyHTML.attribute(log, "data-wire-events") == ["read read_all later hangup"]
+    assert LazyHTML.attribute(log, "data-wire-nav") == [""]
+
+    # Each handler is tagged with the kind of request that runs it, in file
+    # order, so the wire tap can light it up.
+    assert document |> LazyHTML.query(".xr-code [data-xr-fn]") |> LazyHTML.attribute("data-xr-fn") ==
+             ~w(event:read event:read_all event:later connect info patch)
+
+    # Leaving with either stream open says so (assets/js/app.js).
+    assert LazyHTML.attribute(LazyHTML.query(document, "#xr-live"), "data-leave-event") ==
+             ["hangup"]
+
+    assert LazyHTML.attribute(LazyHTML.query(document, "#s4-word"), "data-leave-event") ==
+             ["leave"]
   end
 
   test "an all-read inbox is reseeded, so the page never opens on a dead one", %{conn: conn} do

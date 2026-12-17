@@ -1,0 +1,923 @@
+/* The showcase: its index (.sc), the layout every demo page uses (.dm), and
+   the drawings the index puts beside a demo it does not run (.sk).
+
+   All of it sits inside .tour, which sets the faces and the --p-* tokens,
+   and reuses the landing page's X-ray (.xr-*) and code boxes: see tour.css. */
+
+.sc main,
+.dm main {
+  max-width: 1180px;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+/* ══ The index ═══════════════════════════════════════════════════════════ */
+
+.sc-intro {
+  display: grid;
+  gap: 1.25rem 3rem;
+  padding: clamp(2.25rem, 7vh, 4.5rem) 0 clamp(2rem, 5vh, 3rem);
+}
+.sc-intro h1 {
+  max-width: 11ch;
+  font-size: clamp(2.6rem, 7.6vw, 5.5rem);
+  font-weight: 800;
+  font-stretch: 82%;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.sc-intro p {
+  max-width: 50ch;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--p-dim);
+}
+.sc-intro p + p {
+  margin-top: 0.9rem;
+  font-size: 15px;
+  line-height: 1.5;
+}
+@media (min-width: 900px) {
+  .sc-intro {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+  }
+}
+
+.sc-item {
+  display: grid;
+  gap: 1.5rem 3rem;
+  padding: 2rem 0 clamp(2.5rem, 6vh, 3.5rem);
+  border-top: 1px solid var(--p-ink);
+  scroll-margin-top: 3.5rem;
+}
+@media (min-width: 1000px) {
+  .sc-item {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    align-items: start;
+  }
+}
+.sc-text {
+  min-width: 0;
+}
+.sc-text h2 {
+  font-size: clamp(1.8rem, 3.1vw, 2.5rem);
+  font-weight: 780;
+  font-stretch: 84%;
+  line-height: 1.03;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.sc-text h2 a {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.14em;
+  transition: text-decoration-color 160ms;
+}
+.sc-item:hover h2 a,
+.sc-text h2 a:focus-visible {
+  text-decoration-color: var(--p-hot);
+}
+.sc-blurb {
+  max-width: 42ch;
+  margin-top: 0.9rem;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--p-dim);
+}
+/* The one line of mechanism a demo keeps: what crosses its wire. */
+.sc-shape {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  margin-top: 0.9rem;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.sc-shape::before {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  background: var(--p-hot);
+  content: "";
+  transform: translateY(-1px);
+}
+.sc-text > p:last-child {
+  margin-top: 1.15rem;
+  font-size: 15px;
+}
+
+/* ── A demo running in place: its working part, and its wire ─────────── */
+
+.sc-live {
+  display: grid;
+  min-width: 0;
+  border: 1px solid var(--p-ink);
+}
+.sc-live-thing {
+  min-width: 0;
+  max-height: 25rem;
+  padding: 1rem;
+  overflow-y: auto;
+}
+.sc-live-wire {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  border-top: 1px solid var(--p-ink);
+}
+.sc-live-wire-head {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.5rem;
+  padding: 0.6rem 1.25rem;
+  border-bottom: 1px solid var(--p-line);
+  font-size: 13px;
+  color: var(--p-dim);
+}
+.sc-live-wire-head b {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--p-ink);
+}
+.sc-live .xr-log {
+  flex: none;
+  height: 9rem;
+  min-height: 0;
+  max-height: none;
+}
+@media (min-width: 640px) {
+  .sc-live {
+    height: 25rem;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+  .sc-live-thing {
+    max-height: none;
+  }
+  .sc-live-wire {
+    min-height: 0;
+    border-top: 0;
+    border-left: 1px solid var(--p-line);
+  }
+  .sc-live .xr-log {
+    flex: 1 1 0;
+    height: auto;
+  }
+}
+/* Until the first row is drawn, the log says what will fill it. */
+.xr-log[data-wire-empty]:not(:has(li))::before {
+  display: block;
+  padding: 0.6rem 1.25rem;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--p-dim);
+  content: attr(data-wire-empty);
+}
+
+/* ── A drawing of a demo that runs on its own page ───────────────────── */
+
+.sc-still {
+  display: block;
+  min-width: 0;
+  padding: 1.1rem 1.25rem 1.25rem;
+  border: 1px solid var(--p-line);
+  transition: border-color 180ms;
+}
+.sc-item:hover .sc-still {
+  border-color: var(--p-ink);
+}
+
+.sk {
+  font-size: 14px;
+  line-height: 1.4;
+}
+.sk code {
+  font-size: 12px;
+  color: var(--p-dim);
+}
+/* A form or a widget keeps a widget's width, however wide the frame. */
+.sk-form,
+.sk-room,
+.sk-component,
+.sk-auth {
+  max-width: 30rem;
+}
+.sk-label {
+  margin-top: 0.8rem;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--p-dim);
+}
+.sk-label:first-child {
+  margin-top: 0;
+}
+.sk-input {
+  display: flex;
+  min-height: 2.3rem;
+  align-items: center;
+  margin-top: 0.3rem;
+  padding: 0 0.7rem;
+  border: 1px solid var(--p-ink);
+  font-size: 15px;
+}
+.sk-input i {
+  width: 1.5px;
+  height: 1.15em;
+  margin-left: 1px;
+  background: var(--p-hot);
+  animation: p-pulse 1.1s steps(1) infinite;
+}
+.sk-input.is-bad {
+  border-color: var(--color-error);
+}
+.sk-msg {
+  margin-top: 0.3rem;
+  font-size: 13px;
+  color: var(--p-dim);
+}
+.sk-msg.is-bad {
+  font-weight: 600;
+  color: var(--color-error);
+}
+.sk-foot {
+  margin-top: 0.9rem;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--p-dim);
+}
+.sk-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.45rem 0.7rem;
+  border-bottom: 1px solid var(--p-line);
+}
+.sk-row.is-hot {
+  background: var(--p-hot-30);
+  font-weight: 600;
+}
+.sk-row.is-hot code {
+  color: var(--p-ink);
+}
+.sk-row.is-gone span {
+  text-decoration: line-through;
+  color: var(--p-dim);
+}
+
+/* A list that stays live: two tabs, one change. */
+.sk-tabs {
+  display: grid;
+  gap: 0.9rem;
+}
+@media (min-width: 560px) {
+  .sk-tabs {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.sk-tab {
+  border: 1px solid var(--p-ink);
+}
+.sk-tab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.1rem 0.6rem;
+  padding: 0.4rem 0.7rem;
+  border-bottom: 1px solid var(--p-ink);
+  font-size: 12.5px;
+  font-weight: 650;
+}
+.sk-tab .sk-row:last-child {
+  border-bottom: 0;
+}
+.sk-tab .sk-foot {
+  margin: 0;
+  padding: 0.55rem 0.7rem 0.65rem;
+}
+
+/* Who's online */
+.sk-count {
+  font-size: 15px;
+  color: var(--p-dim);
+}
+.sk-count b {
+  margin-right: 0.15rem;
+  font-size: 2.1rem;
+  font-weight: 780;
+  font-stretch: 84%;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--p-ink);
+}
+.sk-people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 0.7rem;
+}
+.sk-people li {
+  padding: 0.3rem 0.65rem;
+  background: var(--p-ink);
+  color: var(--color-base-100);
+  font-size: 13px;
+  font-weight: 600;
+}
+.sk-people li.is-you {
+  background: var(--p-hot);
+  color: var(--color-primary-content);
+}
+.sk-people li.is-ping {
+  outline: 2px solid var(--p-hot);
+  outline-offset: 3px;
+}
+.sk-people li.is-new {
+  background: none;
+  color: var(--p-ink);
+  box-shadow: inset 0 0 0 1px var(--p-ink);
+}
+.sk-activity {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.95rem;
+  font-size: 13px;
+  color: var(--p-dim);
+}
+.sk-activity i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 0.45rem;
+  background: var(--p-hot);
+  vertical-align: 0.1em;
+}
+
+/* Add, swap or remove one element: where each mode puts its patch. */
+.sk-lab {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: start;
+}
+.sk-lab > * {
+  width: 100%;
+}
+.sk-node {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: start;
+  padding: 0.6rem 0.7rem 0.7rem;
+  border: 1px solid var(--p-ink);
+}
+.sk-node > p:first-child {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.1rem 0.75rem;
+}
+.sk-node .sk-row {
+  width: 100%;
+  border: 1px solid var(--p-line);
+}
+.sk-lab .sk-mode {
+  width: auto;
+  padding: 0 0.4rem;
+  background: var(--p-hot);
+  color: var(--color-primary-content);
+  font-family: var(--p-mono);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+.sk-mode::before {
+  content: "+ ";
+}
+.sk-lab > .sk-row {
+  border: 1px solid var(--p-line);
+}
+
+/* State that stays in the browser */
+.sk-signals {
+  display: grid;
+  gap: 1rem 1.25rem;
+}
+@media (min-width: 560px) {
+  .sk-signals {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    align-items: start;
+  }
+}
+.sk-signals pre {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  overflow-x: auto;
+  background: #151515;
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+.sk-signals pre code {
+  font-size: inherit;
+  color: #e8e8e8;
+}
+
+/* A component you reuse */
+.sk-component {
+  position: relative;
+  margin-top: 0.6rem;
+  padding: 1.15rem 0.9rem 0.9rem;
+  border: 1px dashed var(--p-ink);
+}
+.sk-frame-tag {
+  position: absolute;
+  top: -0.7em;
+  left: 0.6rem;
+  padding: 0 0.4rem;
+  background: var(--color-base-100);
+}
+.sk-frame-tag code {
+  color: var(--p-ink);
+}
+.sk-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.sk-kinds span {
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--p-line);
+  font-size: 13px;
+  font-weight: 560;
+}
+.sk-kinds span.is-on {
+  border-color: var(--p-ink);
+  background: var(--p-ink);
+  color: var(--color-base-100);
+}
+.sk-card {
+  margin-top: 0.7rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--p-line);
+}
+.sk-card b {
+  display: block;
+  font-size: 15px;
+}
+.sk-card span {
+  font-size: 13px;
+  color: var(--p-dim);
+}
+
+/* A redirect after save */
+.sk-scripts p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.15rem 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--p-line);
+}
+.sk-scripts p:first-child {
+  padding-top: 0;
+}
+.sk-scripts p:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.sk-scripts code {
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+  color: var(--p-ink);
+}
+.sk-scripts span {
+  font-size: 13px;
+  color: var(--p-dim);
+}
+
+/* Pages behind a login: four kinds of request, one gate. */
+.sk-auth li {
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--p-line);
+}
+.sk-auth li:first-child {
+  padding-top: 0;
+}
+.sk-auth li code {
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+  color: var(--p-ink);
+}
+.sk-auth li span {
+  margin-left: 0.4rem;
+  font-size: 12.5px;
+  color: var(--p-dim);
+}
+.sk-gate {
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--p-ink);
+  text-align: center;
+}
+.sk-gate code {
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+  color: var(--color-base-100);
+}
+@media (min-width: 420px) {
+  .sk-gate code {
+    font-size: 12.5px;
+  }
+}
+.sk-page {
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--p-ink);
+  font-weight: 650;
+  text-align: center;
+}
+
+/* ══ A demo page ═════════════════════════════════════════════════════════ */
+
+.dm-head {
+  display: grid;
+  gap: 0.9rem 3rem;
+  padding: clamp(2rem, 6vh, 3.5rem) 0 1.75rem;
+}
+@media (min-width: 900px) {
+  .dm-head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: end;
+  }
+}
+.dm-lede {
+  max-width: 54ch;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--p-dim);
+}
+.dm-stage {
+  padding-bottom: clamp(2.5rem, 6vh, 4rem);
+}
+.dm-browser {
+  padding: 1rem 1.25rem 1.5rem;
+}
+
+.dm-section {
+  padding: 1.75rem 0 clamp(2.5rem, 6vh, 4rem);
+  border-top: 1px solid var(--p-ink);
+}
+.dm-section h2 {
+  font-size: clamp(1.3rem, 2.3vw, 1.7rem);
+  font-weight: 760;
+  font-stretch: 88%;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+.dm-points {
+  display: grid;
+  gap: 0.6rem 3.5rem;
+  margin-top: 1.25rem;
+  font-size: 16px;
+  line-height: 1.5;
+}
+@media (min-width: 760px) {
+  .dm-points {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.dm-points li {
+  position: relative;
+  max-width: 52ch;
+  padding-left: 1.15rem;
+}
+.dm-points li::before {
+  position: absolute;
+  top: 0.55em;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  background: var(--p-hot);
+  content: "";
+}
+.dm-compare {
+  display: grid;
+  gap: 1.75rem 3.5rem;
+  margin-top: 1.25rem;
+}
+@media (min-width: 900px) {
+  .dm-compare {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: start;
+  }
+}
+/* The illustrative code is there to glance at, not to scroll the page past. */
+.dm-compare .tour-codebox-body {
+  max-height: 27rem;
+}
+.dm-prose {
+  max-width: 60ch;
+  font-size: 16px;
+  line-height: 1.6;
+  color: color-mix(in oklab, var(--color-base-content) 82%, transparent);
+}
+.dm-prose code {
+  font-family: var(--p-mono);
+  font-size: 0.84em;
+  overflow-wrap: anywhere;
+  color: var(--p-ink);
+}
+.dm-prose strong {
+  color: var(--p-ink);
+}
+
+.dm-next {
+  display: grid;
+  gap: 1.25rem 3rem;
+  padding: 1.75rem 0 clamp(3rem, 9vh, 5rem);
+  border-top: 1px solid var(--p-ink);
+}
+@media (min-width: 640px) {
+  .dm-next {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+}
+.dm-next-all {
+  justify-self: start;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--p-hot);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.dm-next-one {
+  display: grid;
+  gap: 0.3rem;
+  font-size: clamp(1.6rem, 3.1vw, 2.4rem);
+  font-weight: 780;
+  font-stretch: 84%;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.14em;
+  transition: text-decoration-color 160ms;
+}
+.dm-next-one:hover,
+.dm-next-one:focus-visible {
+  text-decoration-color: var(--p-hot);
+}
+.dm-next-label {
+  font-size: 14px;
+  font-weight: 500;
+  font-stretch: 106%;
+  letter-spacing: 0;
+  color: var(--p-dim);
+}
+@media (min-width: 640px) {
+  .dm-next-one {
+    text-align: right;
+  }
+}
+
+/* ── What the demos are made of ──────────────────────────────────────── */
+
+/* A patch landed on this element (assets/js/wire_tap.js). The home page's
+   inbox draws a box round its targets; an element without one flashes itself. */
+.tour .is-hit:not(.xr-target) {
+  animation: dm-hit 900ms var(--p-ease);
+}
+@keyframes dm-hit {
+  from {
+    background-color: var(--p-hot-30);
+  }
+}
+
+.xr-btn.is-on {
+  border-color: var(--p-ink);
+  background: var(--p-ink);
+  color: var(--color-base-100);
+}
+
+.dm-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 13px;
+  font-weight: 600;
+}
+.dm-label span {
+  font-weight: 400;
+  color: var(--p-dim);
+}
+.dm-input {
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: 0.4rem;
+  padding: 0 0.8rem;
+  border: 1px solid var(--p-ink);
+  border-radius: 0;
+  background: var(--color-base-100);
+  color: var(--p-ink);
+  font: inherit;
+  /* 16px, or iOS zooms the page when the field takes focus. */
+  font-size: 16px;
+  appearance: none;
+}
+.dm-input::placeholder {
+  color: var(--p-dim);
+}
+.dm-input:focus-visible {
+  outline: 2px solid var(--p-hot);
+  outline-offset: 2px;
+}
+
+/* The primary action of a demo: the same orange as the words on the home page. */
+.dm-go {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.15rem;
+  background: var(--p-hot);
+  color: var(--color-primary-content);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 160ms,
+    color 160ms,
+    transform 160ms var(--p-ease);
+}
+.dm-go:hover {
+  background: var(--p-ink);
+  color: var(--color-base-100);
+}
+.dm-go:active {
+  transform: translateY(1px);
+}
+
+/* Search as you type */
+.dm-segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+.dm-search .xr-target {
+  margin-top: 1.1rem;
+}
+.dm-results {
+  border: 1px solid var(--p-line);
+}
+.dm-results-head,
+.dm-steps-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.15rem 0.75rem;
+  padding: 0.55rem 0.8rem;
+  font-size: 14px;
+}
+.dm-results-head span,
+.dm-steps-head span {
+  font-family: var(--p-mono);
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+  color: var(--p-dim);
+}
+.dm-results-note {
+  padding: 0.55rem 0.8rem;
+  border-top: 1px solid var(--p-line);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--p-dim);
+}
+.dm-results li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.1rem 0.75rem;
+  padding: 0.5rem 0.8rem;
+  border-top: 1px solid var(--p-line);
+}
+.dm-results li b {
+  width: 100%;
+  font-size: 14.5px;
+  font-weight: 620;
+  line-height: 1.3;
+}
+.dm-results li span {
+  font-size: 12.5px;
+  color: var(--p-dim);
+}
+.dm-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-left: auto;
+}
+.dm-tags code {
+  padding: 0 0.35rem;
+  border: 1px solid var(--p-line);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--p-dim);
+}
+
+/* A long job with progress */
+.dm-job-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+}
+.dm-job-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--p-mono);
+  font-size: 12.5px;
+  color: var(--p-dim);
+}
+.dm-job-status i {
+  width: 8px;
+  height: 8px;
+  background: var(--p-line);
+}
+.dm-job-status.is-live {
+  color: var(--p-ink);
+}
+.dm-job-status.is-live i {
+  background: var(--p-hot);
+  animation: p-pulse 1.4s ease-in-out infinite;
+}
+.dm-bar {
+  height: 12px;
+  margin-top: 1rem;
+  border: 1px solid var(--p-ink);
+}
+.dm-bar span {
+  display: block;
+  height: 100%;
+  background: var(--p-hot);
+  transition: width 280ms linear;
+}
+.dm-metrics {
+  margin-top: 1rem;
+  border-top: 1px solid var(--p-line);
+}
+.dm-metric {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--p-line);
+}
+.dm-metric dt {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.dm-metric dt span {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--p-dim);
+}
+.dm-metric b {
+  font-size: 1.3rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dm-steps {
+  margin-top: 1rem;
+  border: 1px solid var(--p-line);
+}
+.dm-step {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.4rem 0.8rem;
+  border-top: 1px solid var(--p-line);
+  font-size: 14px;
+  line-height: 1.4;
+  animation: xr-in 420ms var(--p-ease) both;
+}
+.dm-step code {
+  min-width: 2.4rem;
+  font-size: 11.5px;
+  color: var(--p-dim);
+}

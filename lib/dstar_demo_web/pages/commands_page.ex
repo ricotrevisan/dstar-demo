@@ -16,7 +16,7 @@ defmodule DstarDemoWeb.CommandsPage do
 
     ~H"""
     <.demo_shell
-      active="Form Validation"
+      active={~p"/commands"}
       title="Form data validation"
       summary="Every input validates live on a 240ms debounce — Datastar posts the real form with contentType: 'form', and the server patches field feedback, status, and payload as you type."
     >

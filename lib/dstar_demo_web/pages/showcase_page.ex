@@ -1,131 +1,154 @@
 defmodule DstarDemoWeb.ShowcasePage do
+  @moduledoc """
+  `/showcase`: every demo, named for the thing people build with it
+  (`DstarDemoWeb.Showcase`), each beside a preview.
+
+  A `:live` preview is the demo's own working part, running here, with the
+  requests and frames it really sends listed next to it. This page has no
+  logic for those: it renders the demo's `demo/1` component and hands that
+  demo's events and stream to the demo's own module, below. A `:still`
+  preview is a drawing (`DstarDemoWeb.ShowcaseStills`).
+
+  To run another demo here, give it a `demo/1`, add it to `live/1`, and hand
+  over its events. Two demos that both need a stream would have to tell
+  theirs apart with `?stream=`, the way the landing page does.
+  """
   use DstarDemoWeb, :dstar_page
+
+  import DstarDemoWeb.ShowcaseStills
+  import DstarDemoWeb.TourComponents
+  import DstarDemoWeb.XrayComponents, only: [wire_log: 1]
+
+  alias DstarDemoWeb.{ActiveSearchPage, Showcase, StreamingDashboardPage}
 
   @impl Dstar.Page
   def mount(conn, _params) do
     assign(conn,
-      page_title: "Dstar showcase: Datastar interactions in Phoenix",
-      meta: %{path: ~p"/showcase"}
+      page_title: "Dstar showcase: things people build, working",
+      meta: %{
+        description:
+          "Things people build, working in Phoenix with Dstar: search as you type, a long job with progress, a form that validates as you type, a live list, who's online and more. Each shows its wire and its handler.",
+        path: ~p"/showcase"
+      },
+      things: Showcase.all()
     )
   end
+
+  # ── The previews that run here ────────────────────────────────────────
+  # Search as you type: the demo's own handler answers.
+
+  @impl Dstar.Page
+  def handle_event(conn, "search", signals) do
+    ActiveSearchPage.handle_event(conn, "search", signals)
+  end
+
+  # A long job with progress: this page's one stream is the demo's.
+
+  @impl Dstar.Page
+  def stream_key(conn), do: StreamingDashboardPage.stream_key(conn)
+
+  @impl Dstar.Page
+  def handle_connect(conn, params), do: StreamingDashboardPage.handle_connect(conn, params)
+
+  @impl Dstar.Page
+  def handle_info(message, conn), do: StreamingDashboardPage.handle_info(message, conn)
+
+  # ── Page ──────────────────────────────────────────────────────────────
 
   @impl Dstar.Page
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-base-100 text-base-content">
-      <Layouts.site_header current="showcase" />
-      <div class="mx-auto w-full max-w-[1100px] px-5 pt-2 pb-10 sm:px-8">
-        <h1 class="mt-10 max-w-[68ch] text-4xl font-semibold tracking-tight sm:text-5xl">
-          Dstar server UI showcase
-        </h1>
-        <p class="mt-4 max-w-[68ch] text-base leading-7 text-base-content/70">
-          <a
-            href="https://hexdocs.pm/dstar"
-            class="font-medium text-base-content underline decoration-base-content/30 underline-offset-2 transition hover:decoration-primary"
-          >
-            Dstar
-          </a>
-          is an Elixir library that renders Phoenix pages over <a
-            href="https://data-star.dev"
-            class="font-medium text-base-content underline decoration-base-content/30 underline-offset-2 transition hover:decoration-primary"
-          >Datastar</a>, a hypermedia framework: the browser sends signals, the server
-          answers with HTML patches over SSE, and no client-side component or virtual-DOM
-          application is required.
-        </p>
-        <p class="mt-4 max-w-[68ch] text-base leading-7 text-base-content/70">
-          The showcase focuses on interactions that make Datastar's model visible: client signals,
-          progressive SSE responses, explicit DOM patches, live collections, and multi-tab presence.
-          Smaller application patterns live in <a
-            href={~p"/examples"}
-            class="font-medium text-base-content underline decoration-base-content/30 underline-offset-2 transition hover:decoration-primary"
-          >Examples / Reference</a>.
-        </p>
+    <.tour_shell class="sc" current="showcase">
+      <main>
+        <header class="sc-intro">
+          <h1>Things people build.</h1>
+          <div>
+            <p>
+              Each one is a working page, with the requests that cross its wire and the handler
+              that answers them beside it. The first two run right here: type in one, start the
+              other.
+            </p>
+            <p>
+              <a id="explainer-link" href={~p"/explained/inbox"} class="st-more">
+                New to Dstar? Start with one inbox, in LiveView and in Dstar&nbsp;→
+              </a>
+            </p>
+          </div>
+        </header>
 
-        <a
-          id="explainer-link"
-          href={~p"/explained/inbox"}
-          class="group mt-8 flex items-center justify-between gap-4 border border-primary/40 bg-primary/10 px-5 py-4 transition hover:border-primary"
-        >
-          <span>
-            <span class="block text-base font-semibold tracking-tight">
-              New here? Start with the story
-            </span>
-            <span class="mt-1 block text-sm text-base-content/70">
-              An inbox grows up in LiveView and Dstar: login, a layout badge, live tabs and a deploy.
-            </span>
-          </span>
-          <.icon
-            name="hero-arrow-right"
-            class="size-5 shrink-0 transition group-hover:translate-x-0.5"
-          />
-        </a>
+        <ol id="showcase-map" class="sc-list">
+          <li :for={thing <- @things} id={Showcase.dom_id(thing)} class="sc-item">
+            <div class="sc-text">
+              <h2><a href={thing.path}>{thing.title}.</a></h2>
+              <p class="sc-blurb">{thing.blurb}</p>
+              <p class="sc-shape">{thing.shape}</p>
+              <p>
+                <a href={thing.path} class="st-more" aria-label={"Open: #{thing.title}"}>
+                  {if(thing.preview == :live,
+                    do: "Open it, with the handler that answers",
+                    else: "Open it"
+                  )} →
+                </a>
+              </p>
+            </div>
 
-        <section id="showcase-map" class="mt-10 grid border-t border-l border-base-300 sm:grid-cols-2">
-          <.demo_tile
-            title="Live Collections"
-            href={~p"/collections"}
-            icon="hero-rectangle-stack"
-            body="Each filtered tab reloads with its own signals after one tiny PubSub nudge."
-          />
-          <.demo_tile
-            title="Progressive SSE"
-            href={~p"/streaming"}
-            icon="hero-signal"
-            body="One ordinary POST streams many patches, completes, and leaves no page process resident."
-          />
-          <.demo_tile
-            title="Patch & Morph Lab"
-            href={~p"/patch-lab"}
-            icon="hero-squares-plus"
-            body="Watch explicit selectors, insertion modes, replacement, and removal change the DOM."
-          />
-          <.demo_tile
-            title="Signal-native UI"
-            href={~p"/signals"}
-            icon="hero-adjustments-horizontal"
-            body="Client-owned reactive state meets server reconciliation and targeted HTML patches."
-          />
-          <.demo_tile
-            title="Presence Room"
-            href={~p"/presence"}
-            icon="hero-user-group"
-            body="Multiple tabs join one room, update the roster, and send collaborative pings."
-          />
-          <.demo_tile
-            title="Examples / Reference"
-            href={~p"/examples"}
-            icon="hero-book-open"
-            body="Copyable patterns for forms, search, components, scripts, and authentication."
-          />
-        </section>
-      </div>
-    </div>
+            <.live :if={thing.preview == :live} path={thing.path} />
+
+            <a
+              :if={thing.preview == :still}
+              href={thing.path}
+              class="sc-still"
+              tabindex="-1"
+              aria-hidden="true"
+            >
+              <.still path={thing.path} />
+            </a>
+          </li>
+        </ol>
+      </main>
+    </.tour_shell>
 
     <%!-- After the content, so crawlers and unfurlers read the H1 first. --%>
     <Layouts.flash_group flash={@flash} />
     """
   end
 
-  attr :title, :string, required: true
-  attr :href, :string, required: true
-  attr :icon, :string, required: true
-  attr :body, :string, required: true
+  # A demo running in place: its working part, and the wire it really uses.
+  attr :path, :string, required: true
 
-  def demo_tile(assigns) do
+  defp live(%{path: "/search"} = assigns) do
     ~H"""
-    <a
-      href={@href}
-      class="group border-r border-b border-base-300 p-5 transition hover:bg-base-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:ring-inset"
-    >
-      <div class="flex items-center gap-2.5">
-        <.icon
-          name={@icon}
-          class="size-5 shrink-0 text-base-content/45 transition group-hover:text-primary"
-        />
-        <h2 class="text-base font-semibold tracking-tight">{@title}</h2>
+    <div class="sc-live" data-wire-root>
+      <div class="sc-live-thing">
+        <ActiveSearchPage.demo />
       </div>
-      <p class="mt-2 max-w-[52ch] text-sm leading-6 text-base-content/65">{@body}</p>
-    </a>
+      <.live_wire id="wire-search" events="search" empty="Nothing has crossed yet. Type in the box." />
+    </div>
+    """
+  end
+
+  defp live(%{path: "/streaming"} = assigns) do
+    ~H"""
+    <div class="sc-live" data-wire-root>
+      <div class="sc-live-thing">
+        <StreamingDashboardPage.demo />
+      </div>
+      <.live_wire id="wire-job" stream="" empty="Nothing has crossed yet. Run the job." />
+    </div>
+    """
+  end
+
+  attr :id, :string, required: true
+  attr :events, :string, default: ""
+  attr :stream, :string, default: nil
+  attr :empty, :string, required: true
+
+  defp live_wire(assigns) do
+    ~H"""
+    <div class="sc-live-wire">
+      <p class="sc-live-wire-head"><b>Wire</b> <span>this preview's real traffic</span></p>
+      <.wire_log id={@id} events={@events} stream={@stream} empty={@empty} />
+    </div>
     """
   end
 end

@@ -19,7 +19,7 @@ defmodule DstarDemoWeb.SignalsPage do
 
     ~H"""
     <.demo_shell
-      active="Signals"
+      active={~p"/signals"}
       title="Signal-native UI"
       summary="Clear a draft without breaking its input, then remove a separate copy and check what the browser sends next."
       signals={

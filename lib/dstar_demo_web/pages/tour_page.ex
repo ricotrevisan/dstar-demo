@@ -617,6 +617,7 @@ defmodule DstarDemoWeb.TourPage do
               data-indicator:_here
               data-attr:aria-checked="$_here ? 'true' : 'false'"
               data-on:click={"$_here ? #{event("leave")} : #{connect()}"}
+              data-leave-event="leave"
               data-init={@auto_live && connect()}
             >Live</button> is one attribute.</h2>
           <div class="st-proof">

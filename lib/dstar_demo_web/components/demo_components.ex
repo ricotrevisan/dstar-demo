@@ -7,38 +7,14 @@ defmodule DstarDemoWeb.DemoComponents do
   import DstarDemoWeb.CodeHighlight, only: [highlight: 2]
 
   alias DstarDemoWeb.Layouts
+  alias DstarDemoWeb.Showcase
 
   use Phoenix.VerifiedRoutes,
     endpoint: DstarDemoWeb.Endpoint,
     router: DstarDemoWeb.Router,
     statics: DstarDemoWeb.static_paths()
 
-  @nav_groups [
-    %{
-      label: "Showcase",
-      items: [
-        {"Showcase", "/showcase", "hero-squares-2x2-micro"},
-        {"Live Collections", "/collections", "hero-rectangle-stack-micro"},
-        {"Streaming", "/streaming", "hero-signal-micro"},
-        {"Patch Lab", "/patch-lab", "hero-squares-plus-micro"},
-        {"Signals", "/signals", "hero-adjustments-horizontal-micro"},
-        {"Presence", "/presence", "hero-user-group-micro"}
-      ]
-    },
-    %{
-      label: "Examples / Reference",
-      items: [
-        {"Examples / Reference", "/examples", "hero-book-open-micro"},
-        {"Form Validation", "/commands", "hero-clipboard-document-check-micro"},
-        {"Active Search", "/search", "hero-magnifying-glass-micro"},
-        {"Components", "/components", "hero-cube-transparent-micro"},
-        {"Scripts", "/scripts", "hero-code-bracket-square-micro"},
-        {"Auth Flow", "/auth", "hero-shield-check-micro"}
-      ]
-    }
-  ]
-
-  attr :active, :string, required: true
+  attr :active, :string, required: true, doc: "the demo's path, as in DstarDemoWeb.Showcase"
   attr :title, :string, required: true
   attr :summary, :string, required: true
   attr :signals, :map, default: nil, doc: "initial Datastar signals, rendered as data-signals"
@@ -51,7 +27,8 @@ defmodule DstarDemoWeb.DemoComponents do
   def demo_shell(assigns) do
     assigns =
       assigns
-      |> assign(:nav_groups, @nav_groups)
+      |> assign(:things, Showcase.all())
+      |> assign(:thing, Showcase.fetch!(assigns.active))
       |> assign(:jump_links, jump_links(assigns))
 
     ~H"""
@@ -73,17 +50,17 @@ defmodule DstarDemoWeb.DemoComponents do
           <div class="lg:sticky lg:top-14 lg:flex lg:h-[calc(100vh-3.5rem)] lg:flex-col lg:overflow-y-auto">
             <details class="group lg:hidden">
               <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 text-sm text-base-content/70 [&::-webkit-details-marker]:hidden">
-                <span>Demos — {@active}</span>
+                <span>Showcase — {@thing.title}</span>
                 <.icon
                   name="hero-chevron-down-micro"
                   class="size-4 shrink-0 transition-transform group-open:rotate-180"
                 />
               </summary>
-              <.demo_nav nav_groups={@nav_groups} active={@active} />
+              <.demo_nav things={@things} active={@active} />
             </details>
 
             <div class="hidden lg:block">
-              <.demo_nav nav_groups={@nav_groups} active={@active} />
+              <.demo_nav things={@things} active={@active} />
             </div>
           </div>
         </div>
@@ -141,31 +118,34 @@ defmodule DstarDemoWeb.DemoComponents do
       else: base ++ [{"comparison", "LiveView comparison"}]
   end
 
-  attr :nav_groups, :list, required: true
+  attr :things, :list, required: true
   attr :active, :string, required: true
 
+  # The showcase, in its own order and under its own names, so the sidebar and
+  # the index never disagree about what a demo is called.
   defp demo_nav(assigns) do
     ~H"""
     <nav class="flex flex-col pb-5 text-sm" aria-label="Demos">
-      <section :for={group <- @nav_groups} class="border-t border-base-300 pt-3 first:border-t-0">
-        <p class="px-5 pb-2 font-mono text-[11px] tracking-wide text-base-content/45 uppercase">
-          {group.label}
-        </p>
-        <a
-          :for={{label, href, icon} <- group.items}
-          href={href}
-          aria-current={@active == label && "page"}
-          class={[
-            "flex items-center gap-2.5 border-l-2 px-5 py-2 transition",
-            @active == label && "border-primary font-medium text-base-content",
-            @active != label &&
-              "border-transparent text-base-content/60 hover:border-base-300 hover:text-base-content"
-          ]}
-        >
-          <.icon name={icon} class="size-4 shrink-0 opacity-70" />
-          <span>{label}</span>
-        </a>
-      </section>
+      <a
+        href={~p"/showcase"}
+        class="flex items-center gap-2.5 border-l-2 border-transparent px-5 pt-4 pb-2 font-medium text-base-content/80 transition hover:text-base-content"
+      >
+        <.icon name="hero-arrow-left-micro" class="size-4 shrink-0 opacity-70" />
+        <span>The whole showcase</span>
+      </a>
+      <a
+        :for={thing <- @things}
+        href={thing.path}
+        aria-current={@active == thing.path && "page"}
+        class={[
+          "border-l-2 px-5 py-2 transition",
+          @active == thing.path && "border-primary font-medium text-base-content",
+          @active != thing.path &&
+            "border-transparent text-base-content/60 hover:border-base-300 hover:text-base-content"
+        ]}
+      >
+        {thing.title}
+      </a>
     </nav>
     """
   end
@@ -270,28 +250,6 @@ defmodule DstarDemoWeb.DemoComponents do
     >
       {@label}
     </span>
-    """
-  end
-
-  attr :id, :string, required: true
-  attr :title, :string, required: true
-  attr :value, :string, required: true
-  attr :detail, :string, required: true
-  attr :tone, :string, default: "neutral"
-
-  def metric_tile(assigns) do
-    ~H"""
-    <div id={@id} class="border border-base-300 bg-base-200 px-4 py-3">
-      <p class="font-mono text-xs tracking-wide text-base-content/65 uppercase">{@title}</p>
-      <p class={[
-        "mt-2 text-2xl font-semibold tabular-nums",
-        @tone == "neutral" && "text-base-content",
-        @tone != "neutral" && "text-primary"
-      ]}>
-        {@value}
-      </p>
-      <p class="mt-1 text-sm text-base-content/70">{@detail}</p>
-    </div>
     """
   end
 

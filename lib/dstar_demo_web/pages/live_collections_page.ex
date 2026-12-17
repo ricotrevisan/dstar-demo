@@ -86,7 +86,7 @@ defmodule DstarDemoWeb.LiveCollectionsPage do
 
     ~H"""
     <.demo_shell
-      active="Live Collections"
+      active={~p"/collections"}
       title="Live collections"
       summary="Every tab keeps its own filter. PubSub sends a tiny nudge, then each browser reloads the collection with the signals it actually holds."
       signals={%{statusFilter: @statusFilter, newItemTitle: @newItemTitle, itemId: nil}}

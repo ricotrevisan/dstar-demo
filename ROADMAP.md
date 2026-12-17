@@ -27,7 +27,8 @@ M4 builds on M3; M5 needs the shared room contract, not a finished instrument.
 
 ## M2 — Teach with a [cookbook](docs/projects/cookbook.md)
 
-- [x] Separate [interactive demos](lib/dstar_demo_web/pages/showcase_page.ex) from [copyable patterns](lib/dstar_demo_web/pages/examples_page.ex).
+- [x] List every demo in [one showcase](lib/dstar_demo_web/pages/showcase_page.ex), named for [what people build](lib/dstar_demo_web/showcase.ex).
+- [ ] Move every demo to the [layout that shows its wire and handlers](lib/dstar_demo_web/components/xray_components.ex). Search and the long job are done.
 - [ ] Publish five recipes with runnable code, a test and a trace of one interaction.
 - [ ] Add a Plug-only example and a browserless feature-test walkthrough.
 
