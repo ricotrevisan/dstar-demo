@@ -341,7 +341,7 @@ defmodule DstarDemoWeb.DemoComponents do
     <figure class="hl min-w-0">
       <figcaption
         :if={@label}
-        class="border border-base-300 border-b-0 bg-base-200 px-4 py-2 font-mono text-xs text-base-content/70"
+        class="border border-base-300 border-b-0 bg-base-200 py-2 pr-3 pl-4 font-mono text-xs wrap-anywhere text-base-content/70 sm:pr-4"
       >
         {@label}
       </figcaption>
