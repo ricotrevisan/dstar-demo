@@ -453,11 +453,23 @@ defmodule DstarDemoWeb.Snippets do
       wiring: """
       def handle_event(conn, "patch", signals) do
         tick = next_tick(signals)
-        state = client_state(signals, tick: tick, audit: "patch_signals tick \#{tick}")
+        copy = signals["draft"] || ""
 
         conn
-        |> patch_signals(state)
-        |> patch(&inspector/1, state)
+        |> patch_signals(%{ephemeral: copy, server_tick: tick})
+        |> show_request(signals, "Copied draft to ephemeral", tick)
+      end
+
+      def handle_event(conn, "clear", signals) do
+        conn
+        |> patch_signals(%{draft: ""})
+        |> show_request(signals, "Cleared draft", current_tick(signals))
+      end
+
+      def handle_event(conn, "remove", signals) do
+        conn
+        |> remove_signals("ephemeral")
+        |> show_request(signals, "Removed ephemeral", current_tick(signals))
       end
       """,
       liveview: """
@@ -501,7 +513,7 @@ defmodule DstarDemoWeb.Snippets do
       Dstar's signals are client-owned and arrive with every event, which is what
       makes an inspector like this one possible — and it means every handler must
       treat them as untrusted input. The tax is visible in this page's own code:
-      `client_state/2` drops `csrf`, `_csrf_token`, `tabId` and `last_read` before
+      `show_request/4` drops `csrf`, `_csrf_token`, `tabId` and `last_read` before
       displaying anything, and each numeric field is parsed defensively because a
       signal can arrive as a string, or as `""` when it was never set.
       """

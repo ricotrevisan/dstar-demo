@@ -328,40 +328,42 @@ defmodule DstarDemoWeb.PagesTest do
     response = conn |> get(~p"/signals") |> html_response(200)
     preview = response |> LazyHTML.from_document() |> LazyHTML.query("#signals-local-preview")
 
-    assert LazyHTML.text(preview) =~ "No HTTP request has happened yet."
+    assert LazyHTML.text(preview) =~ "without sending a request"
+    assert response =~ "data-bind:draft"
+    refute response =~ "data-bind:ephemeral"
+    refute response =~ "$ephemeral"
 
     assert LazyHTML.attribute(LazyHTML.query(preview, "[data-text*=scope]"), "data-text") == [
              "$scope + ' · ' + $filter"
            ]
   end
 
-  test "signals read event snapshots incoming signals into the inspector", %{conn: conn} do
-    conn = post_event(conn, ~p"/signals", "read", %{"scope" => "beta", "server_tick" => 7})
-
-    assert_patched_signals(conn, %{
-      scope: "beta",
-      server_tick: 7,
-      audit_trail: "signals from handle_event/3"
-    })
+  test "read shows the request without restoring the removed copy", %{conn: conn} do
+    conn = post_event(conn, ~p"/signals", "read", %{"draft" => "second-note", "server_tick" => 7})
 
     assert_patched_element(conn, "#signals-inspector")
+    assert sse_body(conn) =~ "second-note"
+    refute sse_body(conn) =~ "ephemeral"
+    assert patched_signals(conn) == %{}
   end
 
-  test "signals inspector can patch and remove signals", %{conn: conn} do
-    patch_conn = post_event(conn, ~p"/signals", "patch", %{"server_tick" => 0})
+  test "clearing keeps the draft bound; removing only deletes its copy", %{conn: conn} do
+    signals = %{"draft" => "first-note", "ephemeral" => "saved"}
 
-    assert_patched_signals(patch_conn, %{
-      server_tick: 1,
-      audit_trail: "patch_signals tick 1"
-    })
+    clear = post_event(conn, ~p"/signals", "clear", signals)
+    assert patched_signals(clear) == %{"draft" => ""}
+    assert sse_body(clear) =~ "first-note"
 
-    remove_conn =
-      conn
-      |> recycle()
-      |> post_event(~p"/signals", "remove", %{"ephemeral" => "client-note"})
+    remove = post_event(conn, ~p"/signals", "remove", signals)
+    assert patched_signals(remove) == %{"ephemeral" => nil}
+    assert sse_body(remove) =~ "saved"
+  end
 
-    assert sse_body(remove_conn) =~ ~s("ephemeral":null)
-    assert_patched_signals(remove_conn, %{audit_trail: "remove_signals ephemeral"})
+  test "copy can recreate the unbound signal from a new draft", %{conn: conn} do
+    conn =
+      post_event(conn, ~p"/signals", "patch", %{"draft" => "second-note", "server_tick" => 7})
+
+    assert patched_signals(conn) == %{"ephemeral" => "second-note", "server_tick" => 8}
   end
 
   test "GET /components binds the stage header and variant buttons to signals", %{conn: conn} do
